@@ -42,6 +42,7 @@ function save() {
   if (locked) return;
   if (cur) cur.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { alert('Sauvegarde impossible.'); }
+  planSync();
 }
 function hint(name) {
   const [, , min, max, unit] = info(name);
@@ -121,7 +122,7 @@ function stats() {
 function render() {
   app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'view' ? view() :
     page === 'list' ? `<h1>Séances</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Historique</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
-    `<h1>Données</h1><div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>`;
+    `<h1>Données</h1><div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'edit' || page === 'view' ? 'list' : page)));
 }
 function go(p) { page = p; if (p !== 'edit' && p !== 'view') cur = null; render(); scrollTo(0,0); }
