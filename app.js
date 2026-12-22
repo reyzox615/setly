@@ -57,17 +57,18 @@ function create(plan) {
   cur = {id:uid(), name:plan || '', date:day(), duration:'', warm:'', cardio:'', speed:'', incline:'', exercises:(PLANS[plan] || []).map(exercise), updatedAt:0, deletedAt:null};
   data.sessions.push(cur); save(); go('edit');
 }
-const card = s => `<button class="item" data-open="${esc(s.id)}">${esc(s.name || 'Séance')}<small>${fr(s.date)}, ${s.exercises.length} exercices, ${s.exercises.reduce((t,e) => t + done(e).length, 0)} séries</small></button>`;
+const card = s => `<button class="item" data-open="${esc(s.id)}">${esc(s.name || 'Séance')}<small>${ended(s) ? '' : 'En cours, '}${fr(s.date)}, ${s.exercises.length} exercices, ${s.exercises.reduce((t,e) => t + done(e).length, 0)} séries</small></button>`;
 const planButtons = () => `<div class="chips">${Object.keys(PLANS).map(p => `<button data-plan="${p}">${p}</button>`).join('')}</div>`;
 const field = (f, label) => `<label>${label}<input data-f="${f}" inputmode="decimal" value="${esc(cur[f])}"></label>`;
 
 function home() {
   const since = day(new Date(Date.now() - 6*864e5)), week = all().filter(s => s.date >= since), sets = weekSets();
   const score = p => PLANS[p].reduce((t,n) => t + (sets[info(n)[0]] || 0), 0) / PLANS[p].length;
-  const best = Object.keys(PLANS).sort((a,b) => score(a) - score(b))[0];
+  const last = all().find(s => s.exercises.some(e => done(e).length));
+  const best = last && Object.keys(PLANS).filter(p => p !== last.name).sort((a,b) => score(a) - score(b))[0];
   return `<h1>Bonjour</h1><div class="hero"><div><b>${week.length}</b><small>séances sur 7 jours</small></div>
   <div><b>${week.reduce((t,s) => t + num(s.duration), 0)}</b><small>minutes</small></div><div><b>${Math.round(volume(week))}</b><small>kg soulevés</small></div></div>
-  <h2>Conseillé aujourd’hui</h2><button class="item" data-plan="${best}">${best}<small>Les muscles que tu as le moins travaillés</small></button>
+  ${best ? `<h2>Conseillé pour ta prochaine séance</h2><button class="item" data-plan="${best}">${best}<small>Les muscles les moins travaillés sur 7 jours</small></button>` : ''}
   <h2>Choisir ma séance</h2>${planButtons()}<button class="primary" data-act="new">Séance libre</button>
   <h2>Dernières séances</h2>${all().slice(0,3).map(card).join('') || '<small>Aucune séance</small>'}`;
 }
@@ -80,7 +81,30 @@ function edit() {
   <div class="chips"><button data-act="set" data-i="${i}">+ Série</button><button data-rest="60">Repos 1 min</button><button data-rest="120">2 min</button><button data-rest="180">3 min</button></div></div>`).join('')}
   <div class="card"><select id="pick"><option value="">Ajouter un exercice</option>${Object.keys(EXOS).map(n => `<option value="${n}">${info(n)[0]} : ${n}</option>`).join('')}</select></div>
   <div class="card"><b>Retour au calme sur tapis</b><div class="row">${field('cardio','Minutes')}${field('speed','km/h')}${field('incline','Pente %')}</div></div>
-  <button class="primary" data-go="list">Terminer</button><p><button class="danger" data-act="del">Supprimer la séance</button></p>`;
+  <button class="primary" data-act="finish">Terminer</button><p><button class="danger" data-act="del">Supprimer la séance</button></p>`;
+}
+const ended = s => s.finished ?? s.exercises.some(e => done(e).length);
+function view() {
+  const s = cur, list = all(), older = list.slice(list.findIndex(x => x.id === s.id) + 1);
+  const top = e => Math.max(0, ...done(e).map(x => num(x.w))), reps = e => done(e).reduce((t,x) => t + num(x.r), 0);
+  const rows = s.exercises.map(e => {
+    const [, n, min, max, unit] = info(e.name), u = unit || 'reps', sets = done(e);
+    if (!sets.length) return `<div class="card"><b>${esc(e.name)}</b><br><small>Non rempli</small></div>`;
+    const old = older.flatMap(x => x.exercises).find(x => x.name === e.name && done(x).length);
+    let trend = 'Première fois : ta référence';
+    if (old) { const dw = top(e) - top(old), dr = reps(e) - reps(old);
+      trend = dw > 0 ? `Progrès : +${dw} kg` : dw < 0 ? `Charge en baisse : ${dw} kg` : dr > 0 ? `Progrès : +${dr} ${u}` : dr < 0 ? `En baisse : ${dr} ${u}` : 'Stable'; }
+    const next = sets.length >= n && sets.every(x => num(x.r) >= max) ? (top(e) ? `monte à ${top(e) + 2.5} kg` : 'choisis une variante plus difficile')
+      : sets.some(x => num(x.r) < min) ? `vise au moins ${min} ${u} par série (allège si besoin)` : sets.length < n ? `fais ${n} séries` : `ajoute des ${u}, jusqu’à ${max}`;
+    return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) ? num(x.w) + ' kg × ' : '') + num(x.r)).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
+  }).join('');
+  const groups = {}; s.exercises.forEach(e => { if (done(e).length) groups[info(e.name)[0]] = (groups[info(e.name)[0]] || 0) + done(e).length; });
+  const week = weekSets(), missing = Object.keys(MUSCLES).filter(g => !week[g]);
+  const extra = [['warm','Échauffement',' min'],['cardio','Tapis',' min'],['speed','Vitesse',' km/h'],['incline','Pente',' %']].filter(([f]) => s[f]).map(([f,l,u]) => `${l} : ${esc(s[f])}${u}`).join('<br>');
+  return `<h1>${esc(s.name || 'Séance')}</h1><div class="hero"><div><b>${s.exercises.reduce((t,e) => t + done(e).length, 0)}</b><small>séries</small></div><div><b>${num(s.duration) || '?'}</b><small>minutes</small></div><div><b>${Math.round(volume([s]))}</b><small>kg soulevés</small></div></div>
+  <h2>Bilan</h2><div class="card"><b>Muscles travaillés</b><br>${Object.entries(groups).map(([g,n]) => `${g} : ${n} séries`).join('<br>') || 'Aucune série remplie'}${extra ? '<br><br>' + extra : ''}</div>
+  <div class="card"><b>Pas travaillés sur les 7 derniers jours</b><br>${missing.join(', ') || 'Aucun'}</div>${rows}
+  <button class="primary" data-act="modify">Modifier</button>`;
 }
 function stats() {
   const sets = weekSets(), names = [...new Set(all().flatMap(s => s.exercises.filter(e => done(e).some(x => num(x.w))).map(e => e.name)))];
@@ -95,12 +119,12 @@ function stats() {
   <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>`;
 }
 function render() {
-  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() :
+  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'view' ? view() :
     page === 'list' ? `<h1>Séances</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Historique</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
     `<h1>Données</h1><div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>`;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'edit' ? 'list' : page)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'edit' || page === 'view' ? 'list' : page)));
 }
-function go(p) { page = p; if (p !== 'edit') cur = null; render(); scrollTo(0,0); }
+function go(p) { page = p; if (p !== 'edit' && p !== 'view') cur = null; render(); scrollTo(0,0); }
 
 document.addEventListener('click', async ev => {
   const zone = ev.target.closest('[data-muscle]');
@@ -114,11 +138,11 @@ document.addEventListener('click', async ev => {
   if (b.dataset.add) {
     const s = all().find(x => x.date === day());
     if (s) { cur = s; go('edit'); } else create('');
-    cur.exercises.push(exercise(b.dataset.add)); save(); return render();
+    cur.finished = false; cur.exercises.push(exercise(b.dataset.add)); save(); return render();
   }
   const {go:to, open, plan, rest, act, i, j} = b.dataset;
   if (to) return go(to);
-  if (open) { cur = data.sessions.find(s => s.id === open); return go('edit'); }
+  if (open) { cur = data.sessions.find(s => s.id === open); return go(ended(cur) ? 'view' : 'edit'); }
   if (plan) return create(plan);
   if (rest) { end = Date.now() + rest*1000; return tick(); }
   if (act === 'stop') { end = 0; timerBox.hidden = true; return; }
@@ -129,6 +153,8 @@ document.addEventListener('click', async ev => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; return a.click();
   }
   if (!cur) return;
+  if (act === 'finish') { cur.finished = true; save(); return go('view'); }
+  if (act === 'modify') { cur.finished = false; save(); return go('edit'); }
   if (act === 'del') { if (confirm('Supprimer cette séance ?')) { cur.deletedAt = Date.now(); save(); go('list'); } return; }
   if (act === 'delex') { if (!confirm('Supprimer cet exercice ?')) return; cur.exercises.splice(i,1); }
   if (act === 'set') cur.exercises[i].sets.push({w:'', r:''});
