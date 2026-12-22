@@ -19,9 +19,10 @@ label{flex:1;font-size:.8rem;color:var(--mute)}
 .item small{display:block;font-weight:400}
 .tag{background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:.9rem}
 .bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--blue)}
+.body{display:flex;gap:10px;text-align:center}.body>div{flex:1}rect[data-muscle]{cursor:pointer}summary{cursor:pointer}
 svg{width:100%;height:auto;margin-top:10px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #1b2a5a12}
-nav button{flex:1;max-width:150px;background:none;color:var(--mute);font-size:1.2rem;padding:6px}
+nav button{flex:1;max-width:130px;background:none;color:var(--mute);font-size:1.2rem;padding:6px}
 nav span{display:block;font-size:.72rem}nav .on{background:var(--soft);color:var(--blue)}
 #timer{position:fixed;left:18px;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:604px;margin:auto;background:var(--ink);color:#fff;border-radius:18px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
 #timer[hidden]{display:none}#timer b{font-size:1.6rem}

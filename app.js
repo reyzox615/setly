@@ -22,6 +22,7 @@ const app = document.getElementById('app'), timerBox = document.getElementById('
 let data = {version:2, sessions:[]}, locked = false, page = 'home', cur = null, end = 0, chosen = '';
 try { data = JSON.parse(localStorage.getItem(KEY)) || data; }
 catch (e) { locked = true; alert('Lecture impossible : rien ne sera écrasé.'); }
+Object.assign(EXOS, data.custom);
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -74,10 +75,10 @@ function edit() {
   return `<h1>Séance</h1><div class="card"><div class="row"><input data-f="name" value="${esc(cur.name)}" placeholder="Nom"><input type="date" data-f="date" value="${esc(cur.date)}"></div>
   <div class="row">${field('duration','Durée totale (min)')}${field('warm','Échauffement (min)')}</div></div>
   ${cur.exercises.map((e,i) => `<div class="card"><div class="row"><b>${esc(e.name)}<br><small>${info(e.name)[0]}</small></b><button class="danger" data-act="delex" data-i="${i}">✕</button></div>
-  <div class="tag">${hint(e.name)}</div>
+  <div class="tag">${hint(e.name)}</div>${FICHES[e.name] ? `<p><small>${FICHES[e.name][1]}</small></p>` : ''}<select data-swap="${i}"><option value="">Remplacer l’exercice…</option>${Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).map(n => `<option>${esc(n)}</option>`).join('')}</select><p></p>
   ${e.sets.map((x,j) => `<div class="row"><small>${j+1}</small>${['w','r'].map(f => `<input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(x[f])}" placeholder="${f === 'w' ? 'kg' : info(e.name)[4] || 'reps'}">`).join('')}<button data-act="delset" data-i="${i}" data-j="${j}">−</button></div>`).join('')}
   <div class="chips"><button data-act="set" data-i="${i}">+ Série</button><button data-rest="60">Repos 1 min</button><button data-rest="120">2 min</button><button data-rest="180">3 min</button></div></div>`).join('')}
-  <div class="card"><select id="pick"><option value="">Ajouter un exercice</option>${Object.keys(EXOS).map(n => `<option value="${n}">${info(n)[0]} : ${n}</option>`).join('')}<option value="custom">Autre exercice…</option></select></div>
+  <div class="card"><select id="pick"><option value="">Ajouter un exercice</option>${Object.keys(EXOS).map(n => `<option value="${n}">${info(n)[0]} : ${n}</option>`).join('')}</select></div>
   <div class="card"><b>Retour au calme sur tapis</b><div class="row">${field('cardio','Minutes')}${field('speed','km/h')}${field('incline','Pente %')}</div></div>
   <button class="primary" data-go="list">Terminer</button><p><button class="danger" data-act="del">Supprimer la séance</button></p>`;
 }
@@ -94,7 +95,7 @@ function stats() {
   <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>`;
 }
 function render() {
-  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() :
+  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() :
     page === 'list' ? `<h1>Séances</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Historique</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
     `<h1>Données</h1><div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>`;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'edit' ? 'list' : page)));
@@ -102,7 +103,19 @@ function render() {
 function go(p) { page = p; if (p !== 'edit') cur = null; render(); scrollTo(0,0); }
 
 document.addEventListener('click', async ev => {
+  const zone = ev.target.closest('[data-muscle]');
+  if (zone) { muscle = zone.dataset.muscle; return render(); }
   const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.own) {
+    const name = (prompt('Nom de l’exercice') || '').replace(/["<>&]/g,'').trim();
+    if (name && !EXOS[name]) { data.custom = {...data.custom, [name]:[muscle,3,8,12]}; EXOS[name] = data.custom[name]; save(); render(); }
+    return;
+  }
+  if (b.dataset.add) {
+    const s = all().find(x => x.date === day());
+    if (s) { cur = s; go('edit'); } else create('');
+    cur.exercises.push(exercise(b.dataset.add)); save(); return render();
+  }
   const {go:to, open, plan, rest, act, i, j} = b.dataset;
   if (to) return go(to);
   if (open) { cur = data.sessions.find(s => s.id === open); return go('edit'); }
@@ -129,6 +142,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', async ev => {
   const t = ev.target;
+  if (t.dataset.swap && t.value) { cur.exercises[t.dataset.swap] = exercise(t.value); save(); render(); }
   if (t.id === 'chart') { chosen = t.value; render(); }
   if (t.id === 'pick' && t.value) {
     const name = t.value === 'custom' ? (prompt('Nom de l’exercice') || '').trim() : t.value;
@@ -137,7 +151,8 @@ document.addEventListener('change', async ev => {
   }
   if (t.id === 'file' && t.files[0]) {
     try {
-      const list = JSON.parse(await t.files[0].text()).sessions;
+      const json = JSON.parse(await t.files[0].text()), list = json.sessions;
+      data.custom = {...data.custom, ...json.custom}; Object.assign(EXOS, data.custom);
       if (!list.every(s => s.id && typeof s.date === 'string' && s.exercises.every(e => Array.isArray(e.sets)))) throw 0;
       list.forEach(s => { const k = data.sessions.findIndex(x => x.id === s.id); if (k < 0) data.sessions.push(s); else data.sessions[k] = s; });
       save(); go('home');
