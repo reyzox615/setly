@@ -1,0 +1,27 @@
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17202e;--mute:#687385;--line:#e3e7ed;--blue:#1f4fd8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 180px}
+h1{font-size:2rem;letter-spacing:-.03em;margin:0 0 16px}
+h2{font-size:1.1rem;margin:24px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stats b{display:block;font-size:1.5rem}
+small{color:var(--mute)}
+.week{display:flex;gap:6px;margin-bottom:14px}
+.week span{flex:1;text-align:center;padding:8px 0;border-radius:99px;background:var(--bg);font-size:.8rem}
+.week .on{background:var(--blue);color:#fff}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:#e9edf5;color:var(--ink);cursor:pointer}
+.primary{background:var(--blue);color:#fff;width:100%;font-weight:600}
+.danger{color:#c22d3a}
+input,select{font:inherit;width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row b{flex:1}
+.session{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.session b,.session small{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;background:#fff;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:200px;background:none;color:var(--mute)}
+nav .on{color:var(--blue);font-weight:700;background:#edf1fc}
+#timer{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:608px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+#timer[hidden]{display:none}
+#timer b{font-size:1.5rem;font-variant-numeric:tabular-nums}
