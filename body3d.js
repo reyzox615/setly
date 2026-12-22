@@ -1,55 +1,67 @@
 (() => {
 if (!window.THREE) return; // hors ligne : le dessin 2D reste affiché
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 0.75, 1, 100);
-camera.position.z = 17;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 0.7, 1, 1000);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const body = new THREE.Group(), zones = [];
-scene.add(body, new THREE.HemisphereLight(0xffffff, 0x556080, 1.1));
-// muscle, x, y, z, rayons x/y/z ; mirror = des deux côtés
-function part(name, x, y, z, a, b, c, mirror) {
-  (mirror ? [-1,1] : [0]).forEach(side => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1,24,18), new THREE.MeshStandardMaterial({roughness:.7}));
-    m.scale.set(a,b,c); m.position.set(side ? side*x : x, y, z); m.userData.name = name;
-    body.add(m); if (name) zones.push(m);
+const body = new THREE.Group(), canvas = renderer.domElement;
+scene.add(body);
+canvas.style.cssText = 'width:100%;touch-action:pan-y;cursor:grab;display:block';
+let zoom = 1, loading;
+// stries le long des fibres + éclairage doux
+const material = () => new THREE.ShaderMaterial({side:THREE.DoubleSide, uniforms:{color:{value:new THREE.Color()}},
+  vertexShader:'attribute float fib;varying float f;varying vec3 n;void main(){f=fib*.01;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 color;varying float f;varying vec3 n;void main(){float l=abs(dot(normalize(n),normalize(vec3(.35,.45,.82))));float s=.9+.1*sin(f*11.)*sin(f*4.3+1.);gl_FragColor=vec4(color*(.34+.72*l)*s+vec3(pow(l,24.)*.12),1.);}'});
+function load() {
+  return loading ||= fetch('muscles.bin').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(buf => {
+    const size = new DataView(buf).getUint32(0, true);
+    let at = 4 + size;
+    for (const p of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, size)))) {
+      const pos = new Float32Array(new Int16Array(buf, at, p.v*3)).map(v => v/100), fib = new Int16Array(buf, at + p.v*6, p.v);
+      at += Math.ceil(p.v*8/4)*4;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('fib', new THREE.BufferAttribute(fib, 1));
+      geo.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, at, p.f*3), 1));
+      at += p.f*12;
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, material());
+      mesh.position.y = -85; mesh.userData.name = p.g; body.add(mesh);
+    }
   });
 }
-part('',0,4.3,0,.55,.68,.55); part('',0,3.6,0,.28,.4,.28); part('',0,1.6,0,.95,1.8,.5); part('',0,-.2,0,.9,.6,.5);
-part('',1.75,.1,0,.2,.9,.2,true); part('',1.95,-.95,0,.18,.3,.12,true); part('',.55,-2.5,0,.38,1.7,.38,true);
-part('',.6,-5.1,0,.22,1.4,.22,true); part('',.6,-6.5,.25,.25,.15,.5,true);
-part('Épaules',1.25,2.75,0,.55,.52,.55,true);
-part('Pectoraux',.48,2.35,.4,.55,.45,.28,true);
-part('Abdominaux',0,.9,.42,.5,1.05,.2);
-part('Dos',.45,1.9,-.38,.58,1.25,.28,true);
-part('Biceps',1.45,1.75,.14,.27,.7,.27,true);
-part('Triceps',1.5,1.75,-.16,.28,.75,.27,true);
-part('Fessiers',.42,-.4,-.4,.48,.52,.36,true);
-part('Quadriceps',.56,-2,.18,.43,1.35,.36,true);
-part('Ischio-jambiers',.56,-2.15,-.18,.4,1.2,.34,true);
-part('Mollets',.6,-4.55,-.13,.3,.85,.3,true);
-const canvas = renderer.domElement;
-canvas.style.cssText = 'width:100%;touch-action:pan-y;cursor:grab';
 function draw() {
-  body.children.forEach(m => m.material.color.set(!m.userData.name ? '#d8ddea' : m.userData.name === muscle ? '#2f5bea' : '#d9604a'));
-  renderer.render(scene, camera);
+  body.children.forEach(m => m.material.uniforms.color.value.set(m.userData.name === 'tendon' ? '#e9e4dc' : m.userData.name === muscle ? '#2f6bff' : '#c4452f'));
+  camera.position.z = 290/zoom; renderer.render(scene, camera);
 }
 let x0 = 0, last = 0, down = false;
 canvas.onpointerdown = e => { down = true; x0 = last = e.clientX; canvas.setPointerCapture(e.pointerId); };
-canvas.onpointermove = e => { if (down) { body.rotation.y += (e.clientX - last) * .012; last = e.clientX; draw(); } };
+canvas.onpointermove = e => { if (down) { body.rotation.y += (e.clientX - last)*.012; last = e.clientX; draw(); } };
 canvas.onpointercancel = () => down = false;
 canvas.onpointerup = e => {
   down = false;
   if (Math.abs(e.clientX - x0) > 6) return;
   const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
   ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1, y:1-(e.clientY-r.top)/r.height*2}, camera);
-  const hit = ray.intersectObjects(body.children)[0];
-  if (hit?.object.userData.name) { muscle = hit.object.userData.name; render(); }
+  const name = ray.intersectObjects(body.children)[0]?.object.userData.name;
+  if (MUSCLES[name]) { muscle = name; render(); }
 };
+const bar = document.createElement('div');
+bar.className = 'chips'; bar.style.justifyContent = 'center';
+bar.innerHTML = '<button>Retourner</button><button>Zoom +</button><button>Zoom −</button>';
+const [flip, more, less] = bar.children;
+flip.onclick = () => { body.rotation.y += Math.PI; draw(); };
+more.onclick = () => { zoom = Math.min(2.2, zoom*1.3); draw(); };
+less.onclick = () => { zoom = Math.max(1, zoom/1.3); draw(); };
+const credit = document.createElement('small');
+credit.innerHTML = 'Modèle : <a href="https://github.com/LluisV/Z-Anatomy">Z-Anatomy / BodyParts3D</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, simplifié';
 const root = document.getElementById('app');
 new MutationObserver(() => {
   const box = root.querySelector('.card.body');
   if (!box || box.contains(canvas)) return;
-  box.replaceChildren(canvas);
-  const w = box.clientWidth - 32; renderer.setSize(w, w/.75, false); draw();
+  load().then(() => {
+    if (!box.isConnected || box.contains(canvas)) return;
+    box.style.display = 'block'; box.replaceChildren(canvas, bar, credit);
+    const w = box.clientWidth - 32; renderer.setSize(w, w/.7, false); draw();
+  }).catch(() => loading = null);
 }).observe(root, {childList:true});
 })();
