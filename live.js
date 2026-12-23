@@ -14,7 +14,8 @@ function live() {
   ${fiche ? `<div class="card">${fiche[1]}<br><small>Matériel : ${fiche[0]}. À éviter : ${fiche[2].toLowerCase()}.</small></div>` : ''}
   <div class="tag">${hint(e.name)}</div>
   <div class="card">${e.sets.map((s,j) => `<div class="row"><small>${j+1}</small>${inputs(e,i,j)}<button data-ok="${j}" style="${s.ok ? 'background:#1d8a55;color:#fff' : ''}">✓</button></div>`).join('')}
-  <div class="chips"><button data-act="set" data-i="${i}">+ Série</button></div></div>
+  <div class="chips"><button data-act="set" data-i="${i}">+ Série</button></div>${effortButtons(e,i)}</div>
+  <details class="card"><summary><b>Fiche complète</b></summary>${details(e.name)}</details>
   ${alternatives(e,i)}
   <div class="row" style="margin-top:14px">${i > 0 ? '<button data-step="-1" style="flex:1">Précédent</button>' : ''}${i < list.length - 1 ? '<button data-step="1" style="flex:1">Suivant</button>' : ''}</div>
   <button class="primary" data-act="finish">Terminer la séance</button>`;

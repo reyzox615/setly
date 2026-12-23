@@ -57,9 +57,9 @@ function corps() {
   const [role, partner, why, stretch] = MUSCLES[muscle];
   const last = all().find(s => s.exercises.some(e => info(e.name)[0] === muscle && done(e).length));
   return `<h1>Corps</h1><div class="card body">${svg(FACE,'Face')}${svg(BACK,'Dos')}</div>
-  <h2>${muscle}</h2>${anat.g === muscle ? `<div class="tag">Muscle touché : <b>${esc(anat.n)}</b></div>` : ''}<div class="card">${role}<br><small>${last ? 'Travaillé le ' + fr(last.date) : 'Pas encore travaillé'}, ${weekSets()[muscle] || 0} séries sur 7 jours</small></div>
+  <h2>${muscle}</h2>${anat.g === muscle ? `<div class="tag">Muscle touché : <b>${esc(anat.n)}</b></div>` : ''}<div class="card">${role}<br><b>Localisation :</b> ${WHERE[muscle]}<br><small>${last ? 'Travaillé le ' + fr(last.date) : 'Pas encore travaillé'}, ${weekSets()[muscle] || 0} séries sur 7 jours</small></div>
   <div class="card"><b>À associer avec : ${partner}</b><br>${why}<br><button data-muscle="${partner}">Voir ${partner}</button></div>
-  ${Object.keys(EXOS).filter(n => info(n)[0] === muscle).map(n => { const f = FICHES[n]; return `<details class="card"><summary><b>${esc(n)}</b></summary>${photo(n)}${f ? `<p><b>Matériel :</b> ${f[0]}<br><b>Exécution :</b> ${f[1]}<br><b>À éviter :</b> ${f[2]}${f[3] ? '<br><b>Travaille aussi :</b> ' + f[3] : ''}</p>` : ''}<button data-add="${esc(n)}">Ajouter à ma séance</button></details>`; }).join('')}
+  ${Object.keys(EXOS).filter(n => info(n)[0] === muscle).map(n => { const f = FICHES[n]; return `<details class="card"><summary><b>${esc(n)}</b></summary>${photo(n)}${details(n)}${f ? `<p><b>Matériel :</b> ${f[0]}<br><b>Exécution :</b> ${f[1]}<br><b>À éviter :</b> ${f[2]}${f[3] ? '<br><b>Travaille aussi :</b> ' + f[3] : ''}</p>` : ''}<button data-add="${esc(n)}">Ajouter à ma séance</button></details>`; }).join('')}
   <button data-own="1">Créer mon exercice</button>
   <div class="card"><b>Étirement</b><br>${stretch}</div>`;
 }

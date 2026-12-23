@@ -26,6 +26,7 @@ function merge(remote) {
   }
   for (const [name, v] of Object.entries(remote.custom || {}))
     if (!data.custom?.[name]) { data.custom = {...data.custom, [name]:v}; EXOS[name] = v; changed = true; }
+  if ((remote.profile?.updatedAt || 0) > (data.profile?.updatedAt || 0)) { data.profile = remote.profile; changed = true; }
   return changed;
 }
 async function sync() {

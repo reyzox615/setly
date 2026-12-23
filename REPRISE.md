@@ -6,13 +6,9 @@ Fichiers : app.js (écrans, séances, historique, bilan, progrès), body.js (mus
 Historique et bilan, choix des muscles avec séance générée, 3D où chaque zone musculaire a une fiche, photos, remplacement simple, sync.
 
 ## Reste
-1. Séance en direct faite (live.js) : à tester sur iPhone.
-2. Alternatives expliquées : faites.
-3. Fiches complètes : départ, respiration, sensations, difficulté ; vérifier chaque photo.
-4. Fiche par muscle anatomique (localisation, rôle propre).
-5. Progression : volume, calendrier, comparaisons, charge cible selon l'effort ressenti.
-6. Navigation Aujourd'hui / Corps / Historique / Progression / Profil.
-7. Sync sécurisée (Supabase avec connexion), après export JSON, sans supprimer setly-data.
+- Tests sur iPhone.
+- Sync par Supabase avec connexion (l'utilisateur doit créer le compte), après export, sans supprimer setly-data.
+- Fiche propre à chaque muscle anatomique (aujourd'hui : fiche par groupe + nom touché).
 
 ## Modèle 3D
 Z-Anatomy / BodyParts3D, CC BY-SA 4.0 : garder le crédit ; muscles.bin (simplifié, regroupé) reste sous la même licence.

@@ -51,7 +51,7 @@ function hint(name) {
   const range = `${min} à ${max} ${unit || 'reps'}`;
   if (!last) return `Objectif : ${range}`;
   const sets = done(last), w = Math.max(...sets.map(x => num(x.w))), top = sets.length >= info(name)[1] && sets.every(x => num(x.r) >= max);
-  const next = top ? (w ? `essaie ${w + 2.5} kg` : 'essaie une variante plus difficile') : (w ? `garde ${w} kg et vise plus de ${unit || 'reps'}` : `vise plus de ${unit || 'reps'}`);
+  const next = top && last.effort === 'Dur' ? 'garde la même charge, la dernière fois était dure' : top ? (w ? `essaie ${w + 2.5} kg` : 'essaie une variante plus difficile') : (w ? `garde ${w} kg et vise plus de ${unit || 'reps'}` : `vise plus de ${unit || 'reps'}`);
   return `Dernière fois : ${sets.map(x => (num(x.w) ? num(x.w) + ' kg × ' : '') + num(x.r)).join(', ')}<br><b>Aujourd’hui : ${next}</b> (${range})`;
 }
 const exercise = name => ({id:uid(), name, sets:Array.from({length:info(name)[1]}, () => ({w:'', r:''}))});
@@ -68,7 +68,7 @@ function home() {
   const score = p => PLANS[p].reduce((t,n) => t + (sets[info(n)[0]] || 0), 0) / PLANS[p].length;
   const last = all().find(s => s.exercises.some(e => done(e).length));
   const best = last && Object.keys(PLANS).filter(p => p !== last.name).sort((a,b) => score(a) - score(b))[0];
-  return `<h1>Bonjour</h1>${picker()}<div class="hero"><div><b>${week.length}</b><small>séances sur 7 jours</small></div>
+  return `<h1>Bonjour${data.profile?.name ? ' ' + esc(data.profile.name) : ''}</h1>${picker()}<div class="hero"><div><b>${week.length}</b><small>séances sur 7 jours</small></div>
   <div><b>${week.reduce((t,s) => t + num(s.duration), 0)}</b><small>minutes</small></div><div><b>${Math.round(volume(week))}</b><small>kg soulevés</small></div></div>
   ${best ? `<h2>Conseillé pour ta prochaine séance</h2><button class="item" data-plan="${best}">${best}<small>Les muscles les moins travaillés sur 7 jours</small></button>` : ''}
   <h2>Choisir ma séance</h2>${planButtons()}<button class="primary" data-act="new">Séance libre</button>
@@ -96,7 +96,7 @@ function view() {
     let trend = 'Première fois : ta référence';
     if (old) { const dw = top(e) - top(old), dr = reps(e) - reps(old);
       trend = dw > 0 ? `Progrès : +${dw} kg` : dw < 0 ? `Charge en baisse : ${dw} kg` : dr > 0 ? `Progrès : +${dr} ${u}` : dr < 0 ? `En baisse : ${dr} ${u}` : 'Stable'; }
-    const next = sets.length >= n && sets.every(x => num(x.r) >= max) ? (top(e) ? `monte à ${top(e) + 2.5} kg` : 'choisis une variante plus difficile')
+    const next = e.effort === 'Dur' && sets.every(x => num(x.r) >= max) ? 'garde la même charge et consolide ta technique' : sets.length >= n && sets.every(x => num(x.r) >= max) ? (top(e) ? `monte à ${top(e) + 2.5} kg` : 'choisis une variante plus difficile')
       : sets.some(x => num(x.r) < min) ? `vise au moins ${min} ${u} par série (allège si besoin)` : sets.length < n ? `fais ${n} séries` : `ajoute des ${u}, jusqu’à ${max}`;
     return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) && !SANS.has(e.name) ? num(x.w) + ' kg × ' : '') + num(x.r) + (unit ? ' s' : '')).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
   }).join('');
@@ -114,16 +114,16 @@ function stats() {
   const points = all().reverse().map(s => ({d:s.date, w:Math.max(0, ...s.exercises.filter(e => e.name === chosen).flatMap(done).map(x => num(x.w)))})).filter(p => p.w);
   const max = Math.max(...points.map(p => p.w)), min = Math.min(...points.map(p => p.w));
   const xy = points.map((p,i) => [points.length > 1 ? 20 + i*280/(points.length-1) : 160, max > min ? 110 - (p.w-min)*80/(max-min) : 70]);
-  return `<h1>Progrès</h1>${chosen ? `<div class="card"><select id="chart">${names.map(n => `<option ${n === chosen ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+  return `<h1>Progression</h1>${calendar()}${chosen ? `<div class="card"><select id="chart">${names.map(n => `<option ${n === chosen ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
   <svg viewBox="0 0 320 140"><polyline fill="none" stroke="#2f5bea" stroke-width="3" points="${xy.join(' ')}"/>${xy.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="5" fill="#2f5bea"/><text x="${x}" y="${y-10}" text-anchor="middle" font-size="11">${points[i].w}</text>`).join('')}
   <text x="10" y="135" font-size="11">${fr(points[0].d)}</text><text x="310" y="135" font-size="11" text-anchor="end">${fr(points.at(-1).d)}</text></svg>
   <b>Record : ${max} kg</b></div>` : '<div class="card"><small>Aucune charge enregistrée</small></div>'}
-  <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>`;
+  <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>${performances()}`;
 }
 function render() {
   app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'view' ? view() : page === 'live' ? live() :
-    page === 'list' ? `<h1>Séances</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Historique</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
-    `<h1>Données</h1><div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
+    page === 'list' ? `<h1>Historique</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Séances</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
+    `<h1>Profil</h1>${profile()}<div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (['edit','view','live'].includes(page) ? 'list' : page)));
 }
 function go(p) { page = p; if (!['edit','view','live'].includes(p)) cur = null; render(); scrollTo(0,0); }
