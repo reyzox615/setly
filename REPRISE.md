@@ -6,7 +6,7 @@ Fichiers : app.js (écrans, séances, historique, bilan, progrès), body.js (mus
 Historique et bilan, choix des muscles avec séance générée, 3D où chaque zone musculaire a une fiche, photos, remplacement simple, sync.
 
 ## Reste
-1. Séance en direct : un exercice à la fois, validation des séries, précédent/suivant.
+1. Séance en direct faite (live.js) : à tester sur iPhone.
 2. Alternatives expliquées (pourquoi, muscles, matériel, différences).
 3. Fiches complètes : départ, respiration, sensations, difficulté ; vérifier chaque photo.
 4. Fiche par muscle anatomique (localisation, rôle propre).

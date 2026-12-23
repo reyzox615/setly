@@ -38,7 +38,7 @@ async function sync() {
       const file = await res.json(); sha = file.sha;
       const content = file.content || (await (await api('git/blobs/' + sha)).json()).content;
       text = decode(content);
-      if (merge(JSON.parse(text))) { save(); if (page !== 'edit') render(); }
+      if (merge(JSON.parse(text))) { save(); if (page !== 'edit' && page !== 'live') render(); }
     } else if (res.status !== 404) throw res.status;
     const mine = JSON.stringify(data);
     if (mine !== text) {

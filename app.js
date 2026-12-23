@@ -7,7 +7,7 @@ const EXOS = {
 'Curl barre':['Biceps',3,8,15],'Curl marteau':['Biceps',3,10,12],
 'Curl poignets':['Avant-bras',3,12,20],
 'Extension poulie':['Triceps',3,10,15],'Dips':['Triceps',3,6,12],
-'Crunch à la machine':['Abdominaux',3,10,15],'Reverse crunch':['Abdominaux',3,10,15],'Gainage':['Abdominaux',3,30,60,'s'],'Bicycle crunch':['Abdominaux',3,15,20],
+'Crunch à la machine':['Abdominaux',3,10,15],'Reverse crunch':['Abdominaux',3,10,15],'Gainage':['Abdominaux',3,30,60,'secondes'],'Bicycle crunch':['Abdominaux',3,15,20],
 'Squat':['Quadriceps',3,8,12],'Presse à cuisses':['Quadriceps',3,10,15],
 'Soulevé de terre roumain':['Ischio-jambiers',3,8,12],'Leg curl':['Ischio-jambiers',3,10,15],
 'Hip thrust':['Fessiers',3,8,12],'Fentes':['Fessiers',3,10,12],'Mollets debout':['Mollets',3,10,15]
@@ -75,11 +75,11 @@ function home() {
   <h2>Dernières séances</h2>${all().slice(0,3).map(card).join('') || '<small>Aucune séance</small>'}`;
 }
 function edit() {
-  return `<h1>Séance</h1><div class="card"><div class="row"><input data-f="name" value="${esc(cur.name)}" placeholder="Nom"><input type="date" data-f="date" value="${esc(cur.date)}"></div>
+  return `<h1>Séance</h1>${cur.exercises.length ? '<button class="primary" data-start="1" style="margin:0 0 12px">Démarrer la séance</button>' : ''}<div class="card"><div class="row"><input data-f="name" value="${esc(cur.name)}" placeholder="Nom"><input type="date" data-f="date" value="${esc(cur.date)}"></div>
   <div class="row">${field('duration','Durée totale (min)')}${field('warm','Échauffement (min)')}</div></div>
   ${cur.exercises.map((e,i) => `<div class="card"><div class="row"><b>${esc(e.name)}<br><small>${info(e.name)[0]}</small></b><button class="danger" data-act="delex" data-i="${i}">✕</button></div>
   ${photo(e.name)}<div class="tag">${hint(e.name)}</div>${FICHES[e.name] ? `<p><small>${FICHES[e.name][1]}</small></p>` : ''}<select data-swap="${i}"><option value="">Remplacer l’exercice…</option>${Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).map(n => `<option>${esc(n)}</option>`).join('')}</select><p></p>
-  ${e.sets.map((x,j) => `<div class="row"><small>${j+1}</small>${['w','r'].map(f => `<input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(x[f])}" placeholder="${f === 'w' ? 'kg' : info(e.name)[4] || 'reps'}">`).join('')}<button data-act="delset" data-i="${i}" data-j="${j}">−</button></div>`).join('')}
+  ${e.sets.map((x,j) => `<div class="row"><small>${j+1}</small>${inputs(e,i,j)}<button data-act="delset" data-i="${i}" data-j="${j}">−</button></div>`).join('')}
   <div class="chips"><button data-act="set" data-i="${i}">+ Série</button><button data-rest="60">Repos 1 min</button><button data-rest="120">2 min</button><button data-rest="180">3 min</button></div></div>`).join('')}
   <div class="card"><select id="pick"><option value="">Ajouter un exercice</option>${Object.keys(EXOS).map(n => `<option value="${n}">${info(n)[0]} : ${n}</option>`).join('')}</select></div>
   <div class="card"><b>Retour au calme sur tapis</b><div class="row">${field('cardio','Minutes')}${field('speed','km/h')}${field('incline','Pente %')}</div></div>
@@ -98,7 +98,7 @@ function view() {
       trend = dw > 0 ? `Progrès : +${dw} kg` : dw < 0 ? `Charge en baisse : ${dw} kg` : dr > 0 ? `Progrès : +${dr} ${u}` : dr < 0 ? `En baisse : ${dr} ${u}` : 'Stable'; }
     const next = sets.length >= n && sets.every(x => num(x.r) >= max) ? (top(e) ? `monte à ${top(e) + 2.5} kg` : 'choisis une variante plus difficile')
       : sets.some(x => num(x.r) < min) ? `vise au moins ${min} ${u} par série (allège si besoin)` : sets.length < n ? `fais ${n} séries` : `ajoute des ${u}, jusqu’à ${max}`;
-    return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) ? num(x.w) + ' kg × ' : '') + num(x.r)).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
+    return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) && !SANS.has(e.name) ? num(x.w) + ' kg × ' : '') + num(x.r) + (unit ? ' s' : '')).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
   }).join('');
   const groups = {}; s.exercises.forEach(e => { if (done(e).length) groups[info(e.name)[0]] = (groups[info(e.name)[0]] || 0) + done(e).length; });
   const week = weekSets(), missing = Object.keys(MUSCLES).filter(g => !week[g] && Object.values(EXOS).some(e => e[0] === g));
@@ -121,12 +121,12 @@ function stats() {
   <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>`;
 }
 function render() {
-  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'view' ? view() :
+  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'view' ? view() : page === 'live' ? live() :
     page === 'list' ? `<h1>Séances</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Historique</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
     `<h1>Données</h1><div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'edit' || page === 'view' ? 'list' : page)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (['edit','view','live'].includes(page) ? 'list' : page)));
 }
-function go(p) { page = p; if (p !== 'edit' && p !== 'view') cur = null; render(); scrollTo(0,0); }
+function go(p) { page = p; if (!['edit','view','live'].includes(p)) cur = null; render(); scrollTo(0,0); }
 
 document.addEventListener('click', async ev => {
   const zone = ev.target.closest('[data-muscle]');
@@ -151,11 +151,13 @@ document.addEventListener('click', async ev => {
   if (act === 'new') return create('');
   if (act === 'export') {
     const file = new File([JSON.stringify(data)], `setly-${day()}.json`, {type:'application/json'});
-    if (navigator.canShare?.({files:[file]})) return navigator.share({files:[file]}).catch(() => {});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; return a.click();
+    const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove(); };
+    // le partage n'est utilisé que sur iPhone, avec repli sur le téléchargement
+    if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({files:[file]})) return navigator.share({files:[file]}).catch(e => { if (e.name !== 'AbortError') download(); });
+    return download();
   }
   if (!cur) return;
-  if (act === 'finish') { cur.finished = true; save(); return go('view'); }
+  if (act === 'finish') { cur.finished = true; const min = Math.round((Date.now() - cur.startedAt)/60000); if (!cur.duration && min > 0 && min < 300) cur.duration = String(min); save(); return go('view'); }
   if (act === 'modify') { cur.finished = false; save(); return go('edit'); }
   if (act === 'del') { if (confirm('Supprimer cette séance ?')) { cur.deletedAt = Date.now(); save(); go('list'); } return; }
   if (act === 'delex') { if (!confirm('Supprimer cet exercice ?')) return; cur.exercises.splice(i,1); }
