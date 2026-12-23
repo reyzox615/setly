@@ -25,7 +25,7 @@ function load() {
       at += p.f*12;
       geo.computeVertexNormals();
       const mesh = new THREE.Mesh(geo, material());
-      mesh.position.y = -85; mesh.userData.name = p.g; body.add(mesh);
+      mesh.position.y = -85; mesh.userData.name = p.g; mesh.userData.parts = p.n; body.add(mesh);
     }
   });
 }
@@ -42,7 +42,8 @@ canvas.onpointerup = e => {
   if (Math.abs(e.clientX - x0) > 6) return;
   const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
   ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1, y:1-(e.clientY-r.top)/r.height*2}, camera);
-  const name = ray.intersectObjects(body.children)[0]?.object.userData.name;
+  const hit = ray.intersectObjects(body.children)[0], name = hit?.object.userData.name;
+  if (MUSCLES[name]) anat = {g:name, n:hit.object.userData.parts.find(x => hit.faceIndex < x[1])?.[0]};
   if (MUSCLES[name]) { muscle = name; render(); }
 };
 const bar = document.createElement('div');

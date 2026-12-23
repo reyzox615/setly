@@ -5,6 +5,7 @@ const EXOS = {
 'Rowing haltère un bras':['Dos',3,8,12],'Tirage vertical':['Dos',3,8,12],'Rowing assis':['Dos',3,8,12],'Pull-over haltère':['Dos',3,10,15],
 'Développé militaire':['Épaules',3,8,12],'Élévations latérales':['Épaules',3,12,15],
 'Curl barre':['Biceps',3,8,15],'Curl marteau':['Biceps',3,10,12],
+'Curl poignets':['Avant-bras',3,12,20],
 'Extension poulie':['Triceps',3,10,15],'Dips':['Triceps',3,6,12],
 'Crunch à la machine':['Abdominaux',3,10,15],'Reverse crunch':['Abdominaux',3,10,15],'Gainage':['Abdominaux',3,30,60,'s'],'Bicycle crunch':['Abdominaux',3,15,20],
 'Squat':['Quadriceps',3,8,12],'Presse à cuisses':['Quadriceps',3,10,15],
@@ -67,7 +68,7 @@ function home() {
   const score = p => PLANS[p].reduce((t,n) => t + (sets[info(n)[0]] || 0), 0) / PLANS[p].length;
   const last = all().find(s => s.exercises.some(e => done(e).length));
   const best = last && Object.keys(PLANS).filter(p => p !== last.name).sort((a,b) => score(a) - score(b))[0];
-  return `<h1>Bonjour</h1><div class="hero"><div><b>${week.length}</b><small>séances sur 7 jours</small></div>
+  return `<h1>Bonjour</h1>${picker()}<div class="hero"><div><b>${week.length}</b><small>séances sur 7 jours</small></div>
   <div><b>${week.reduce((t,s) => t + num(s.duration), 0)}</b><small>minutes</small></div><div><b>${Math.round(volume(week))}</b><small>kg soulevés</small></div></div>
   ${best ? `<h2>Conseillé pour ta prochaine séance</h2><button class="item" data-plan="${best}">${best}<small>Les muscles les moins travaillés sur 7 jours</small></button>` : ''}
   <h2>Choisir ma séance</h2>${planButtons()}<button class="primary" data-act="new">Séance libre</button>
@@ -100,7 +101,7 @@ function view() {
     return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) ? num(x.w) + ' kg × ' : '') + num(x.r)).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
   }).join('');
   const groups = {}; s.exercises.forEach(e => { if (done(e).length) groups[info(e.name)[0]] = (groups[info(e.name)[0]] || 0) + done(e).length; });
-  const week = weekSets(), missing = Object.keys(MUSCLES).filter(g => !week[g]);
+  const week = weekSets(), missing = Object.keys(MUSCLES).filter(g => !week[g] && Object.values(EXOS).some(e => e[0] === g));
   const extra = [['warm','Échauffement',' min'],['cardio','Tapis',' min'],['speed','Vitesse',' km/h'],['incline','Pente',' %']].filter(([f]) => s[f]).map(([f,l,u]) => `${l} : ${esc(s[f])}${u}`).join('<br>');
   return `<h1>${esc(s.name || 'Séance')}</h1><div class="hero"><div><b>${s.exercises.reduce((t,e) => t + done(e).length, 0)}</b><small>séries</small></div><div><b>${num(s.duration) || '?'}</b><small>minutes</small></div><div><b>${Math.round(volume([s]))}</b><small>kg soulevés</small></div></div>
   <h2>Bilan</h2><div class="card"><b>Muscles travaillés</b><br>${Object.entries(groups).map(([g,n]) => `${g} : ${n} séries`).join('<br>') || 'Aucune série remplie'}${extra ? '<br><br>' + extra : ''}</div>
