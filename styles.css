@@ -26,3 +26,5 @@ nav button{flex:1;max-width:130px;background:none;color:var(--mute);font-size:1.
 nav span{display:block;font-size:.72rem}nav .on{background:var(--soft);color:var(--blue)}
 #timer{position:fixed;left:18px;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:604px;margin:auto;background:var(--ink);color:#fff;border-radius:18px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
 #timer[hidden]{display:none}#timer b{font-size:1.6rem}
+@media (hover:hover){main button:not(.item):not(.danger):hover{background:#1b3fb5!important;color:#fff!important}}
+main button:not(.item):not(.danger):active{filter:brightness(.8)}

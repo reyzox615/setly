@@ -7,7 +7,7 @@ Historique et bilan, choix des muscles avec séance générée, 3D où chaque zo
 
 ## Reste
 1. Séance en direct faite (live.js) : à tester sur iPhone.
-2. Alternatives expliquées (pourquoi, muscles, matériel, différences).
+2. Alternatives expliquées : faites.
 3. Fiches complètes : départ, respiration, sensations, difficulté ; vérifier chaque photo.
 4. Fiche par muscle anatomique (localisation, rôle propre).
 5. Progression : volume, calendrier, comparaisons, charge cible selon l'effort ressenti.

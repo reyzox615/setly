@@ -15,8 +15,8 @@ function live() {
   <div class="tag">${hint(e.name)}</div>
   <div class="card">${e.sets.map((s,j) => `<div class="row"><small>${j+1}</small>${inputs(e,i,j)}<button data-ok="${j}" style="${s.ok ? 'background:#1d8a55;color:#fff' : ''}">✓</button></div>`).join('')}
   <div class="chips"><button data-act="set" data-i="${i}">+ Série</button></div></div>
-  <select data-swap="${i}"><option value="">Remplacer cet exercice…</option>${Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).map(n => `<option>${esc(n)}</option>`).join('')}</select>
-  <div class="row" style="margin-top:14px"><button data-step="-1" style="flex:1">Précédent</button><button data-step="1" style="flex:1">Suivant</button></div>
+  ${alternatives(e,i)}
+  <div class="row" style="margin-top:14px">${i > 0 ? '<button data-step="-1" style="flex:1">Précédent</button>' : ''}${i < list.length - 1 ? '<button data-step="1" style="flex:1">Suivant</button>' : ''}</div>
   <button class="primary" data-act="finish">Terminer la séance</button>`;
 }
 document.addEventListener('click', ev => {
@@ -28,5 +28,36 @@ document.addEventListener('click', ev => {
   if (!set.ok && !num(set.r)) return alert('Remplis la série avant de la valider.');
   set.ok = !set.ok;
   if (set.ok) { end = Date.now() + 90000; tick(); }
+  save(); render();
+});
+
+const MOVES = {
+'Développé couché':'poussée horizontale','Développé incliné haltères':'poussée inclinée','Écarté à la poulie':'écartement des bras',
+'Rowing haltère un bras':'tirage horizontal','Rowing assis':'tirage horizontal','Tirage vertical':'tirage vertical','Pull-over haltère':'mouvement d’épaule bras tendus',
+'Développé militaire':'poussée verticale','Élévations latérales':'élévation sur le côté','Curl barre':'flexion du coude','Curl marteau':'flexion du coude',
+'Extension poulie':'extension du coude','Dips':'poussée vers le bas','Crunch à la machine':'enroulement du buste','Reverse crunch':'enroulement du bassin','Gainage':'maintien immobile','Bicycle crunch':'rotation du buste',
+'Squat':'flexion des jambes','Presse à cuisses':'flexion des jambes','Fentes':'flexion des jambes','Soulevé de terre roumain':'bascule de hanche','Hip thrust':'extension de hanche','Leg curl':'flexion du genou'
+};
+function alternatives(e, i) {
+  const move = MOVES[e.name], same = n => MOVES[n] && MOVES[n] === move;
+  const list = Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).sort((a,b) => same(b) - same(a));
+  return `<details class="card"><summary><b>Remplacer cet exercice</b></summary>${list.map(n => {
+    const f = FICHES[n];
+    const why = same(n) ? `Très proche : même mouvement (${move}).` : `Même muscle principal, mais mouvement différent${MOVES[n] ? ` : ${MOVES[n]}${move ? ' au lieu de ' + move : ''}` : ''}.`;
+    return `<div class="tag"><b>${esc(n)}</b><br>${why}${f ? `<br>Matériel : ${f[0]}<br>Muscles : ${info(n)[0]}${f[3] ? ', ' + f[3] : ''}` : ''}<br><button data-alt="${esc(n)}" data-i="${i}" style="background:#fff">Choisir</button></div>`;
+  }).join('') || '<p>Pas d’alternative enregistrée.</p>'}</details>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-alt],[data-redo]');
+  if (!b || !cur) return;
+  if (b.dataset.alt) {
+    const i = +b.dataset.i;
+    if (cur.exercises[i].sets.some(s => s.r || s.w) && !confirm('Les séries déjà remplies de cet exercice seront effacées. Remplacer ?')) return;
+    cur.exercises[i] = exercise(b.dataset.alt); save(); return render();
+  }
+  const old = cur;
+  create('');
+  cur.name = old.name; cur.warm = old.warm;
+  cur.exercises = old.exercises.map(e => ({id:uid(), name:e.name, sets:e.sets.map(() => ({w:'', r:''}))}));
   save(); render();
 });

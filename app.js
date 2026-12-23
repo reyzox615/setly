@@ -78,7 +78,7 @@ function edit() {
   return `<h1>Séance</h1>${cur.exercises.length ? '<button class="primary" data-start="1" style="margin:0 0 12px">Démarrer la séance</button>' : ''}<div class="card"><div class="row"><input data-f="name" value="${esc(cur.name)}" placeholder="Nom"><input type="date" data-f="date" value="${esc(cur.date)}"></div>
   <div class="row">${field('duration','Durée totale (min)')}${field('warm','Échauffement (min)')}</div></div>
   ${cur.exercises.map((e,i) => `<div class="card"><div class="row"><b>${esc(e.name)}<br><small>${info(e.name)[0]}</small></b><button class="danger" data-act="delex" data-i="${i}">✕</button></div>
-  ${photo(e.name)}<div class="tag">${hint(e.name)}</div>${FICHES[e.name] ? `<p><small>${FICHES[e.name][1]}</small></p>` : ''}<select data-swap="${i}"><option value="">Remplacer l’exercice…</option>${Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).map(n => `<option>${esc(n)}</option>`).join('')}</select><p></p>
+  ${photo(e.name)}<div class="tag">${hint(e.name)}</div>${FICHES[e.name] ? `<p><small>${FICHES[e.name][1]}</small></p>` : ''}${alternatives(e,i)}
   ${e.sets.map((x,j) => `<div class="row"><small>${j+1}</small>${inputs(e,i,j)}<button data-act="delset" data-i="${i}" data-j="${j}">−</button></div>`).join('')}
   <div class="chips"><button data-act="set" data-i="${i}">+ Série</button><button data-rest="60">Repos 1 min</button><button data-rest="120">2 min</button><button data-rest="180">3 min</button></div></div>`).join('')}
   <div class="card"><select id="pick"><option value="">Ajouter un exercice</option>${Object.keys(EXOS).map(n => `<option value="${n}">${info(n)[0]} : ${n}</option>`).join('')}</select></div>
@@ -106,7 +106,7 @@ function view() {
   return `<h1>${esc(s.name || 'Séance')}</h1><div class="hero"><div><b>${s.exercises.reduce((t,e) => t + done(e).length, 0)}</b><small>séries</small></div><div><b>${num(s.duration) || '?'}</b><small>minutes</small></div><div><b>${Math.round(volume([s]))}</b><small>kg soulevés</small></div></div>
   <h2>Bilan</h2><div class="card"><b>Muscles travaillés</b><br>${Object.entries(groups).map(([g,n]) => `${g} : ${n} séries`).join('<br>') || 'Aucune série remplie'}${extra ? '<br><br>' + extra : ''}</div>
   <div class="card"><b>Pas travaillés sur les 7 derniers jours</b><br>${missing.join(', ') || 'Aucun'}</div>${rows}
-  <button class="primary" data-act="modify">Modifier</button>`;
+  <button class="primary" data-redo="1">Refaire cette séance</button><button data-act="modify" style="width:100%;margin-top:8px">Modifier</button>`;
 }
 function stats() {
   const sets = weekSets(), names = [...new Set(all().flatMap(s => s.exercises.filter(e => done(e).some(x => num(x.w))).map(e => e.name)))];
