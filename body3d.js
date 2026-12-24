@@ -30,7 +30,7 @@ function load() {
   });
 }
 function draw() {
-  body.children.forEach(m => m.material.uniforms.color.value.set(m.userData.name === 'tendon' ? '#e9e4dc' : m.userData.name === muscle ? '#2f6bff' : '#c4452f'));
+  body.children.forEach(m => m.material.uniforms.color.value.set(m.userData.name === 'tendon' ? '#e9e4dc' : m.userData.name === muscle ? '#2f6bff' : MUSCLES[m.userData.name] ? '#c4452f' : '#c9ced9'));
   camera.position.z = 290/zoom; renderer.render(scene, camera);
 }
 let x0 = 0, last = 0, down = false;

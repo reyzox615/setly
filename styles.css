@@ -28,3 +28,11 @@ nav span{display:block;font-size:.72rem}nav .on{background:var(--soft);color:var
 #timer[hidden]{display:none}#timer b{font-size:1.6rem}
 @media (hover:hover){main button:not(.item):not(.danger):hover{background:#1b3fb5!important;color:#fff!important}}
 main button:not(.item):not(.danger):active{filter:brightness(.8)}
+.hero.soft{display:block;background:linear-gradient(135deg,#101a33,#2845a8);margin-bottom:14px}.hero.soft b{font-size:1.6rem;margin:4px 0}.hero.soft .bar{background:#ffffff26;margin:8px 0 0}.hero.soft .bar i{background:#fff}
+.item{padding:18px}.chips button.sel{background:var(--blue);color:#fff}
+nav svg{width:22px;height:22px;margin:0 auto;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{view-transition-name:page}nav{view-transition-name:menu}
+::view-transition-old(page),::view-transition-new(page){animation:.28s ease both;mix-blend-mode:normal;height:auto}
+[data-dir=next]::view-transition-old(page){animation-name:outL}[data-dir=next]::view-transition-new(page){animation-name:inR}
+[data-dir=back]::view-transition-old(page){animation-name:outR}[data-dir=back]::view-transition-new(page){animation-name:inL}
+@keyframes outL{to{transform:translateX(-100vw)}}@keyframes inR{from{transform:translateX(100vw)}}@keyframes outR{to{transform:translateX(100vw)}}@keyframes inL{from{transform:translateX(-100vw)}}

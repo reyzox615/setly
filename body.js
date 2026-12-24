@@ -12,13 +12,9 @@ const MUSCLES = {
 'Mollets':['Monter sur la pointe des pieds.','Quadriceps','Ils se placent facilement en fin de séance jambes.','Mains au mur, jambe arrière tendue, talon au sol.']
 ,'Avant-bras':['Plier les poignets et serrer la prise.','Biceps','Ils travaillent ensemble dans les curls.','Bras tendu, tire doucement les doigts vers toi.'],
 'Jambe (avant et côté)':['Relever le pied et stabiliser la cheville (dont le tibial antérieur).','Mollets','Avant et arrière de la jambe se complètent.','À genoux, assieds-toi doucement sur les talons.'],
-'Pieds':['Bouger les orteils et soutenir la voûte.','Mollets','Les montées sur pointes les sollicitent aussi.','Tire doucement les orteils vers toi.'],
-'Mains':['Saisir et manipuler.','Avant-bras','La prise fait travailler les deux.','Écarte les doigts puis relâche.'],
 'Adducteurs':['Rapprocher les cuisses.','Fessiers','Ils aident dans les squats et les fentes.','Assis, plantes des pieds jointes.'],
 'Hanche':['Plier et stabiliser la hanche.','Abdominaux','Les deux interviennent dans les relevés de jambes.','En fente, avance doucement le bassin.'],
 'Thorax':['Stabiliser les omoplates et aider à respirer (dentelé, intercostaux).','Pectoraux','Ils accompagnent les mouvements de poussée.','Bras au-dessus de la tête, penche-toi sur le côté.'],
-'Cou':['Orienter et stabiliser la tête.','Dos','Ils restent gainés pendant les tirages.','Incline doucement la tête, sans forcer.'],
-'Visage':['Expressions et mastication.','Cou','Zones voisines, sans exercice de musculation nécessaire.','Relâche la mâchoire.']
 };
 // matériel, exécution, erreur à éviter, muscles secondaires
 const FICHES = {

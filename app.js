@@ -32,7 +32,14 @@ const day = (d = new Date()) => new Date(d - d.getTimezoneOffset()*60000).toISOS
 const fr = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
 const all = () => data.sessions.filter(s => !s.deletedAt).sort((a,b) => b.date.localeCompare(a.date));
 const done = e => e.sets.filter(x => num(x.r) > 0);
-const info = n => EXOS[n] || ['Autre',3,8,12];
+const HEAVY = ['Développé couché','Squat','Soulevé de terre roumain','Développé militaire','Rowing assis','Tirage vertical','Presse à cuisses','Hip thrust'];
+const info = n => {
+  const x = [...(EXOS[n] || ['Autre',3,8,12])], p = data.profile || {};
+  x[1] = ({'Débutant':2,'Avancé':4})[p.level] || 3;
+  if (!x[4] && p.goal === 'Gagner en force' && HEAVY.includes(n)) { x[2] = 3; x[3] = 6; }
+  if (!x[4] && p.goal === 'Endurance musculaire') { x[2] = 15; x[3] = 20; }
+  return x;
+};
 const volume = l => l.reduce((t,s) => t + s.exercises.reduce((u,e) => u + (info(e.name)[4] ? 0 : done(e).reduce((v,x) => v + num(x.w)*num(x.r), 0)), 0), 0);
 function weekSets() {
   const since = day(new Date(Date.now() - 6*864e5)), out = {};
@@ -63,17 +70,6 @@ const card = s => `<button class="item" data-open="${esc(s.id)}">${esc(s.name ||
 const planButtons = () => `<div class="chips">${Object.keys(PLANS).map(p => `<button data-plan="${p}">${p}</button>`).join('')}</div>`;
 const field = (f, label) => `<label>${label}<input data-f="${f}" inputmode="decimal" value="${esc(cur[f])}"></label>`;
 
-function home() {
-  const since = day(new Date(Date.now() - 6*864e5)), week = all().filter(s => s.date >= since), sets = weekSets();
-  const score = p => PLANS[p].reduce((t,n) => t + (sets[info(n)[0]] || 0), 0) / PLANS[p].length;
-  const last = all().find(s => s.exercises.some(e => done(e).length));
-  const best = last && Object.keys(PLANS).filter(p => p !== last.name).sort((a,b) => score(a) - score(b))[0];
-  return `<h1>Bonjour${data.profile?.name ? ' ' + esc(data.profile.name) : ''}</h1>${picker()}<div class="hero"><div><b>${week.length}</b><small>séances sur 7 jours</small></div>
-  <div><b>${week.reduce((t,s) => t + num(s.duration), 0)}</b><small>minutes</small></div><div><b>${Math.round(volume(week))}</b><small>kg soulevés</small></div></div>
-  ${best ? `<h2>Conseillé pour ta prochaine séance</h2><button class="item" data-plan="${best}">${best}<small>Les muscles les moins travaillés sur 7 jours</small></button>` : ''}
-  <h2>Choisir ma séance</h2>${planButtons()}<button class="primary" data-act="new">Séance libre</button>
-  <h2>Dernières séances</h2>${all().slice(0,3).map(card).join('') || '<small>Aucune séance</small>'}`;
-}
 function edit() {
   return `<h1>Séance</h1>${cur.exercises.length ? '<button class="primary" data-start="1" style="margin:0 0 12px">Démarrer la séance</button>' : ''}<div class="card"><div class="row"><input data-f="name" value="${esc(cur.name)}" placeholder="Nom"><input type="date" data-f="date" value="${esc(cur.date)}"></div>
   <div class="row">${field('duration','Durée totale (min)')}${field('warm','Échauffement (min)')}</div></div>
@@ -106,7 +102,7 @@ function view() {
   return `<h1>${esc(s.name || 'Séance')}</h1><div class="hero"><div><b>${s.exercises.reduce((t,e) => t + done(e).length, 0)}</b><small>séries</small></div><div><b>${num(s.duration) || '?'}</b><small>minutes</small></div><div><b>${Math.round(volume([s]))}</b><small>kg soulevés</small></div></div>
   <h2>Bilan</h2><div class="card"><b>Muscles travaillés</b><br>${Object.entries(groups).map(([g,n]) => `${g} : ${n} séries`).join('<br>') || 'Aucune série remplie'}${extra ? '<br><br>' + extra : ''}</div>
   <div class="card"><b>Pas travaillés sur les 7 derniers jours</b><br>${missing.join(', ') || 'Aucun'}</div>${rows}
-  <button class="primary" data-redo="1">Refaire cette séance</button><button data-act="modify" style="width:100%;margin-top:8px">Modifier</button>`;
+  <button class="danger" data-act="del">Supprimer</button><button class="primary" data-redo="1">Refaire cette séance</button><button data-act="modify" style="width:100%;margin-top:8px">Modifier</button>`;
 }
 function stats() {
   const sets = weekSets(), names = [...new Set(all().flatMap(s => s.exercises.filter(e => done(e).some(x => num(x.w))).map(e => e.name)))];
@@ -121,13 +117,11 @@ function stats() {
   <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>${performances()}`;
 }
 function render() {
-  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'view' ? view() : page === 'live' ? live() :
-    page === 'list' ? `<h1>Historique</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button><h2>Séances</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
+  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'pick' ? pick() : page === 'view' ? view() : page === 'live' ? live() :
+    page === 'list' ? `<h1>Historique</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button>${cleaner()}<h2>Séances</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
     `<h1>Profil</h1>${profile()}<div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (['edit','view','live'].includes(page) ? 'list' : page)));
 }
-function go(p) { page = p; if (!['edit','view','live'].includes(p)) cur = null; render(); scrollTo(0,0); }
-
 document.addEventListener('click', async ev => {
   const zone = ev.target.closest('[data-muscle]');
   if (zone) { muscle = zone.dataset.muscle; return render(); }
@@ -198,4 +192,3 @@ function tick() {
 }
 setInterval(tick, 1000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-render();

@@ -12,3 +12,6 @@ Historique et bilan, choix des muscles avec séance générée, 3D où chaque zo
 
 ## Modèle 3D
 Z-Anatomy / BodyParts3D, CC BY-SA 4.0 : garder le crédit ; muscles.bin (simplifié, regroupé) reste sous la même licence.
+
+## Dernière livraison
+Accueil épuré (ui.js : accueil, choix des muscles, profil utile, transitions), intro dans index.html, visage/cou/mains/pieds en gris non cliquable.

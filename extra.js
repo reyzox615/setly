@@ -37,7 +37,7 @@ function calendar() {
   const now = new Date(), y = now.getFullYear(), m = now.getMonth();
   const trained = new Set(all().filter(s => s.exercises.some(e => done(e).length)).map(s => s.date));
   const cells = Array((new Date(y,m,1).getDay()+6)%7).fill('<span></span>');
-  for (let d = 1; d <= new Date(y,m+1,0).getDate(); d++) cells.push(`<span style="padding:6px 0;border-radius:9px;${trained.has(day(new Date(y,m,d,12))) ? 'background:var(--blue);color:#fff' : 'background:var(--bg)'}">${d}</span>`);
+  for (let d = 1; d <= new Date(y,m+1,0).getDate(); d++) cells.push(`<span style="padding:6px 0;border-radius:9px;${trained.has(day(new Date(y,m,d,12))) ? 'background:var(--blue);color:#fff' : 'background:var(--bg)'}${day(new Date(y,m,d,12)) === day() ? ';outline:2px solid var(--ink)' : ''}">${d}</span>`);
   const last = all().filter(s => volume([s])).slice(0,6).reverse(), max = Math.max(...last.map(s => volume([s])));
   return `<h2>${now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h2><div class="card" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">${cells.join('')}</div>
   ${last.length ? `<h2>Volume par séance</h2><div class="card">${last.map(s => `<div class="row"><b>${fr(s.date)}, ${esc(s.name || 'Séance')}</b><small>${Math.round(volume([s]))} kg</small></div><div class="bar"><i style="width:${volume([s])/max*100}%"></i></div>`).join('')}</div>` : ''}`;
@@ -47,9 +47,6 @@ function performances() {
   return names.length ? `<h2>Performances par exercice</h2>${names.map(n => `<details class="card"><summary><b>${esc(n)}</b></summary>${all().flatMap(s => s.exercises.filter(e => e.name === n && done(e).length).map(e =>
     `<p><small>${fr(s.date)}${e.effort ? ', ' + e.effort.toLowerCase() : ''}</small><br>${done(e).map(x => (num(x.w) && !SANS.has(n) ? num(x.w) + ' kg × ' : '') + num(x.r) + (info(n)[4] ? ' s' : '')).join(', ')}</p>`)).join('')}</details>`).join('')}` : '';
 }
-const PROFILE = [['name','Prénom'],['goal','Objectif'],['level','Niveau'],['days','Séances par semaine']];
-const profile = () => `<div class="card">${PROFILE.map(([k,l]) => `<div class="row"><label>${l}<input data-profile="${k}" value="${esc(data.profile?.[k])}"></label></div>`).join('')}</div>`;
-
 document.addEventListener('input', ev => {
   const k = ev.target.dataset.profile;
   if (!k) return;

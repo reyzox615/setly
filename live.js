@@ -28,7 +28,7 @@ document.addEventListener('click', ev => {
   const set = cur.exercises[step].sets[b.dataset.ok];
   if (!set.ok && !num(set.r)) return alert('Remplis la série avant de la valider.');
   set.ok = !set.ok;
-  if (set.ok) { end = Date.now() + 90000; tick(); }
+  if (set.ok) { end = Date.now() + restSeconds()*1000; tick(); }
   save(); render();
 });
 

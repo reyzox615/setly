@@ -8,14 +8,19 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="styles.css">
 </head><body>
+<style>#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:600 1rem -apple-system,sans-serif;color:#101a33}
+#splash::before{content:"";position:absolute;inset:0;background:#f3f5fa;transition:opacity .45s}#splash>*{position:relative;transition:opacity .3s}#splash img{width:92px;border-radius:22px}#splash b{font-size:1.9rem;letter-spacing:.12em}#greet{font-size:2.1rem;white-space:nowrap}
+#splash.out{pointer-events:none}#splash.out::before,#splash.out img,#splash.out b{opacity:0}</style>
+<div id="splash"><img src="icon-180.png" alt=""><b>SETLY</b><span id="greet">Bonjour</span></div>
+<script>try{const n=JSON.parse(localStorage.getItem('setly-v2')).profile.name;if(n)document.getElementById('greet').textContent='Bonjour '+n}catch(e){}</script>
 <main id="app"></main>
 <div id="timer" hidden></div>
 <nav>
-<button data-go="home">🏠<span>Aujourd’hui</span></button>
-<button data-go="list">🏋️<span>Historique</span></button>
-<button data-go="body">🧍<span>Corps</span></button>
-<button data-go="stats">📈<span>Progression</span></button>
-<button data-go="data">👤<span>Profil</span></button>
+<button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Accueil</span></button>
+<button data-go="list"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg><span>Historique</span></button>
+<button data-go="body"><svg viewBox="0 0 24 24"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4M6 10l6-1 6 1M12 9v6l-3 6M12 15l3 6"/></svg><span>Corps</span></button>
+<button data-go="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progression</span></button>
+<button data-go="data"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
 </nav>
 <script src="body.js"></script>
 <script src="sync.js"></script>
@@ -26,4 +31,5 @@
 <script src="live.js"></script>
 <script src="extra.js"></script>
 <script src="app.js"></script>
+<script src="ui.js"></script>
 </body></html>
