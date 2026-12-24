@@ -45,7 +45,7 @@ function calendar() {
 function performances() {
   const names = [...new Set(all().flatMap(s => s.exercises.filter(e => done(e).length).map(e => e.name)))];
   return names.length ? `<h2>Performances par exercice</h2>${names.map(n => `<details class="card"><summary><b>${esc(n)}</b></summary>${all().flatMap(s => s.exercises.filter(e => e.name === n && done(e).length).map(e =>
-    `<p><small>${fr(s.date)}${e.effort ? ', ' + e.effort.toLowerCase() : ''}</small><br>${done(e).map(x => (num(x.w) && !SANS.has(n) ? num(x.w) + ' kg × ' : '') + num(x.r) + (info(n)[4] ? ' s' : '')).join(', ')}</p>`)).join('')}</details>`).join('')}` : '';
+    `<p><small>${fr(s.date)}${e.effort ? ', ' + e.effort.toLowerCase() : ''}</small><br>${done(e).map(x => (num(x.w) && !SANS.has(n) && info(n)[4] !== 'min' ? num(x.w) + ' kg × ' : '') + num(x.r) + (info(n)[4] === 'min' ? ' min' : info(n)[4] ? ' s' : '')).join(', ')}</p>`)).join('')}</details>`).join('')}` : '';
 }
 document.addEventListener('input', ev => {
   const k = ev.target.dataset.profile;

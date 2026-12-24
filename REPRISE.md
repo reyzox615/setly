@@ -15,3 +15,6 @@ Z-Anatomy / BodyParts3D, CC BY-SA 4.0 : garder le crédit ; muscles.bin (simplif
 
 ## Dernière livraison
 Accueil épuré (ui.js : accueil, choix des muscles, profil utile, transitions), intro dans index.html, visage/cou/mains/pieds en gris non cliquable.
+
+## Bibliothèque
+lib.js (généré : 93 exercices, photos free-exercise-db, NOPHOTO) et libui.js (recherche, filtres, fiches). Textes partagés par type de mouvement. Inventaire Basic-Fit non vérifié club par club.

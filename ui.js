@@ -1,4 +1,4 @@
-const PARTS = {'Haut du corps':['Pectoraux','Dos','Épaules','Biceps','Triceps','Avant-bras'],'Centre':['Abdominaux'],'Bas du corps':['Quadriceps','Ischio-jambiers','Fessiers','Mollets']};
+const PARTS = {'Haut du corps':['Pectoraux','Dos','Épaules','Biceps','Triceps','Avant-bras'],'Centre':['Abdominaux'],'Bas du corps':['Quadriceps','Ischio-jambiers','Fessiers','Mollets'],'Endurance':['Cardio']};
 PLANS['Corps entier'] = ['Développé couché','Tirage vertical','Squat','Soulevé de terre roumain','Développé militaire','Gainage'];
 const worked = () => all().filter(s => ended(s) && s.exercises.some(e => done(e).length));
 function home() {
@@ -13,7 +13,7 @@ function home() {
   ${list[0] ? `<h2>Dernière séance</h2>${card(list[0])}` : ''}`;
 }
 function pick() {
-  return `<h1>Ta séance</h1>${Object.entries(PARTS).map(([title,l]) => `<h2>${title}</h2><div class="chips">${l.map(g => `<button data-want="${g}" class="${wanted.has(g) ? 'sel' : ''}">${g}</button>`).join('')}</div>`).join('')}
+  return `<h1>Ta séance</h1><button data-go="lib" style="width:100%">Bibliothèque d’exercices</button>${Object.entries(PARTS).map(([title,l]) => `<h2>${title}</h2><div class="chips">${l.map(g => `<button data-want="${g}" class="${wanted.has(g) ? 'sel' : ''}">${g}</button>`).join('')}</div>`).join('')}
   ${picker()}<h2>Séances prêtes</h2>${planButtons()}<button data-act="new" style="margin-top:12px">Séance vide</button>`;
 }
 const CHOICES = {

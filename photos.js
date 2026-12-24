@@ -6,4 +6,4 @@ const PHOTOS = {
 'Squat':'Barbell_Squat','Presse à cuisses':'Leg_Press','Soulevé de terre roumain':'Romanian_Deadlift','Leg curl':'Lying_Leg_Curls','Hip thrust':'Barbell_Hip_Thrust','Fentes':'Dumbbell_Lunges','Mollets debout':'Standing_Calf_Raises'
 };
 // deux images : position de départ et d’arrivée
-const photo = name => PHOTOS[name] ? `<div style="display:flex;gap:6px;margin:8px 0">${[0,1].map(i => `<img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${PHOTOS[name]}/${i}.jpg" alt="" loading="lazy" onerror="this.remove()" style="width:50%;min-width:0;border-radius:12px">`).join('')}</div>` : '';
+const photo = name => PHOTOS[name] && !NOPHOTO.has(name) ? `<div style="display:flex;gap:6px;margin:8px 0">${[0,1].map(i => `<img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${PHOTOS[name]}/${i}.jpg" alt="" loading="lazy" onerror="this.remove()" style="width:50%;min-width:0;border-radius:12px">`).join('')}</div>` : '';

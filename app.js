@@ -38,9 +38,10 @@ const info = n => {
   x[1] = ({'Débutant':2,'Avancé':4})[p.level] || 3;
   if (!x[4] && p.goal === 'Gagner en force' && HEAVY.includes(n)) { x[2] = 3; x[3] = 6; }
   if (!x[4] && p.goal === 'Endurance musculaire') { x[2] = 15; x[3] = 20; }
+  if (x[4] === 'min') x[1] = 1;
   return x;
 };
-const volume = l => l.reduce((t,s) => t + s.exercises.reduce((u,e) => u + (info(e.name)[4] ? 0 : done(e).reduce((v,x) => v + num(x.w)*num(x.r), 0)), 0), 0);
+const volume = l => l.reduce((t,s) => t + s.exercises.reduce((u,e) => u + (info(e.name)[4] || ASSIST.has(e.name) ? 0 : done(e).reduce((v,x) => v + num(x.w)*num(x.r), 0)), 0), 0);
 function weekSets() {
   const since = day(new Date(Date.now() - 6*864e5)), out = {};
   all().filter(s => s.date >= since).forEach(s => s.exercises.forEach(e => { const g = info(e.name)[0]; out[g] = (out[g] || 0) + done(e).length; }));
@@ -56,6 +57,8 @@ function hint(name) {
   const [, , min, max, unit] = info(name);
   const last = all().filter(s => s.id !== cur.id && s.date <= cur.date).flatMap(s => s.exercises).find(e => e.name === name && done(e).length);
   const range = `${min} à ${max} ${unit || 'reps'}`;
+  if (unit === 'min') return last ? `Dernière fois : ${done(last).map(x => num(x.r) + ' min' + (num(x.w) ? ', ' + num(x.w) + ' km' : '')).join(' ; ')}` : `Objectif : ${range}`;
+  if (ASSIST.has(name)) return last ? `Dernière fois : ${done(last).map(x => num(x.w) + ' kg d’aide × ' + num(x.r)).join(', ')}<br><b>Quand c’est facile, réduis l’aide.</b>` : `Objectif : ${range}`;
   if (!last) return `Objectif : ${range}`;
   const sets = done(last), w = Math.max(...sets.map(x => num(x.w))), top = sets.length >= info(name)[1] && sets.every(x => num(x.r) >= max);
   const next = top && last.effort === 'Dur' ? 'garde la même charge, la dernière fois était dure' : top ? (w ? `essaie ${w + 2.5} kg` : 'essaie une variante plus difficile') : (w ? `garde ${w} kg et vise plus de ${unit || 'reps'}` : `vise plus de ${unit || 'reps'}`);
@@ -94,7 +97,7 @@ function view() {
       trend = dw > 0 ? `Progrès : +${dw} kg` : dw < 0 ? `Charge en baisse : ${dw} kg` : dr > 0 ? `Progrès : +${dr} ${u}` : dr < 0 ? `En baisse : ${dr} ${u}` : 'Stable'; }
     const next = e.effort === 'Dur' && sets.every(x => num(x.r) >= max) ? 'garde la même charge et consolide ta technique' : sets.length >= n && sets.every(x => num(x.r) >= max) ? (top(e) ? `monte à ${top(e) + 2.5} kg` : 'choisis une variante plus difficile')
       : sets.some(x => num(x.r) < min) ? `vise au moins ${min} ${u} par série (allège si besoin)` : sets.length < n ? `fais ${n} séries` : `ajoute des ${u}, jusqu’à ${max}`;
-    return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) && !SANS.has(e.name) ? num(x.w) + ' kg × ' : '') + num(x.r) + (unit ? ' s' : '')).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
+    return `<div class="card"><b>${esc(e.name)}</b><br>${sets.map(x => (num(x.w) && !SANS.has(e.name) ? num(x.w) + ' kg × ' : '') + num(x.r) + (unit === 'min' ? ' min' : unit ? ' s' : '')).join(', ')}<br><small>${trend}</small><div class="tag">La prochaine fois : ${next}</div></div>`;
   }).join('');
   const groups = {}; s.exercises.forEach(e => { if (done(e).length) groups[info(e.name)[0]] = (groups[info(e.name)[0]] || 0) + done(e).length; });
   const week = weekSets(), missing = Object.keys(MUSCLES).filter(g => !week[g] && Object.values(EXOS).some(e => e[0] === g));
@@ -105,7 +108,7 @@ function view() {
   <button class="danger" data-act="del">Supprimer</button><button class="primary" data-redo="1">Refaire cette séance</button><button data-act="modify" style="width:100%;margin-top:8px">Modifier</button>`;
 }
 function stats() {
-  const sets = weekSets(), names = [...new Set(all().flatMap(s => s.exercises.filter(e => done(e).some(x => num(x.w))).map(e => e.name)))];
+  const sets = weekSets(), names = [...new Set(all().flatMap(s => s.exercises.filter(e => done(e).some(x => num(x.w)) && !info(e.name)[4] && !ASSIST.has(e.name)).map(e => e.name)))];
   if (!names.includes(chosen)) chosen = names[0] || '';
   const points = all().reverse().map(s => ({d:s.date, w:Math.max(0, ...s.exercises.filter(e => e.name === chosen).flatMap(done).map(x => num(x.w)))})).filter(p => p.w);
   const max = Math.max(...points.map(p => p.w)), min = Math.min(...points.map(p => p.w));
@@ -117,10 +120,10 @@ function stats() {
   <h2>Séries sur 7 jours (repère : 10)</h2><div class="card">${[...new Set(Object.values(EXOS).map(e => e[0]))].map(g => `<div class="row"><b>${g}</b><small>${sets[g] || 0}</small></div><div class="bar"><i style="width:${Math.min(100,(sets[g] || 0)*10)}%"></i></div>`).join('')}</div>${performances()}`;
 }
 function render() {
-  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'pick' ? pick() : page === 'view' ? view() : page === 'live' ? live() :
+  app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'pick' ? pick() : page === 'lib' ? library() : page === 'view' ? view() : page === 'live' ? live() :
     page === 'list' ? `<h1>Historique</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button>${cleaner()}<h2>Séances</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
     `<h1>Profil</h1>${profile()}<div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'pick' ? 'home' : ['edit','view','live'].includes(page) ? 'list' : page)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (['pick','lib'].includes(page) ? 'home' : ['edit','view','live'].includes(page) ? 'list' : page)));
 }
 document.addEventListener('click', async ev => {
   const zone = ev.target.closest('[data-muscle]');

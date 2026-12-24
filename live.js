@@ -1,6 +1,6 @@
 // exercices sans charge
 const SANS = new Set(['Gainage','Reverse crunch','Bicycle crunch','Dips']);
-const fieldsFor = name => info(name)[4] ? [['r','secondes']] : SANS.has(name) ? [['r','répétitions']] : [['w','kg'],['r','répétitions']];
+const fieldsFor = name => name === 'Tapis de course' ? [['r','minutes'],['w','km'],['speed','km/h'],['incline','pente %']] : info(name)[4] === 'min' ? [['r','minutes'],['w','km']] : ASSIST.has(name) ? [['w','kg d’aide'],['r','répétitions']] : info(name)[4] ? [['r','secondes']] : SANS.has(name) ? [['r','répétitions']] : [['w','kg'],['r','répétitions']];
 const inputs = (e,i,j) => fieldsFor(e.name).map(([f,l]) => `<input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(e.sets[j][f])}" placeholder="${l}" aria-label="${l}">`).join('');
 let step = 0;
 function live() {
@@ -41,7 +41,7 @@ const MOVES = {
 };
 function alternatives(e, i) {
   const move = MOVES[e.name], same = n => MOVES[n] && MOVES[n] === move;
-  const list = Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).sort((a,b) => same(b) - same(a));
+  const list = Object.keys(EXOS).filter(n => n !== e.name && info(n)[0] === info(e.name)[0]).sort((a,b) => same(b) - same(a)).slice(0,6);
   return `<details class="card"><summary><b>Remplacer cet exercice</b></summary>${list.map(n => {
     const f = FICHES[n];
     const why = same(n) ? `Très proche : même mouvement (${move}).` : `Même muscle principal, mais mouvement différent${MOVES[n] ? ` : ${MOVES[n]}${move ? ' au lieu de ' + move : ''}` : ''}.`;
