@@ -36,3 +36,7 @@ main{view-transition-name:page}nav{view-transition-name:menu}
 [data-dir=next]::view-transition-old(page){animation-name:outL}[data-dir=next]::view-transition-new(page){animation-name:inR}
 [data-dir=back]::view-transition-old(page){animation-name:outR}[data-dir=back]::view-transition-new(page){animation-name:inL}
 @keyframes outL{to{transform:translateX(-100vw)}}@keyframes inR{from{transform:translateX(100vw)}}@keyframes outR{to{transform:translateX(100vw)}}@keyframes inL{from{transform:translateX(-100vw)}}
+#pill{position:absolute;background:var(--soft);border-radius:18px}
+nav button{position:relative;z-index:1}nav button.on{background:none}
+::view-transition-old(menu){display:none}::view-transition-new(menu){animation:none}
+html.intro #hello{visibility:hidden}

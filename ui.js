@@ -52,9 +52,28 @@ document.addEventListener('click', ev => {
 render();
 // introduction : le message de bienvenue rejoint sa place sur l'accueil
 const splash = document.getElementById('splash');
+document.documentElement.classList.add('intro');
 setTimeout(() => {
   const a = document.getElementById('greet'), b = document.getElementById('hello');
   if (a && b) { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
     a.animate([{}, {transform:`translate(${y.left-x.left}px,${y.top-x.top}px)`}], {duration:450, easing:'ease-in-out', fill:'forwards'}); }
-  splash.classList.add('out'); setTimeout(() => splash.remove(), 500);
+  splash.classList.add('out'); setTimeout(() => { document.documentElement.classList.remove('intro'); splash.remove(); }, 470);
 }, 700);
+
+// bulle élastique : l'avant part vite, l'arrière la rattrape
+const menu = document.querySelector('nav'), pill = document.createElement('i');
+pill.id = 'pill'; menu.prepend(pill);
+let pillAt;
+function movePill(force) {
+  const b = menu.querySelector('button.on');
+  if (!b || (b.offsetLeft === pillAt && !force)) return;
+  const forward = b.offsetLeft > pillAt, fast = '.22s cubic-bezier(.3,.7,.4,1)', slow = '.38s cubic-bezier(.5,0,.2,1.25) .1s';
+  pill.style.transition = pillAt === undefined || force ? 'none' : `left ${forward ? slow : fast}, right ${forward ? fast : slow}`;
+  pill.style.left = b.offsetLeft + 'px';
+  pill.style.right = menu.clientWidth - b.offsetLeft - b.offsetWidth + 'px';
+  pill.style.top = b.offsetTop + 'px'; pill.style.height = b.offsetHeight + 'px';
+  pillAt = b.offsetLeft;
+}
+new MutationObserver(() => movePill()).observe(document.getElementById('app'), {childList:true});
+addEventListener('resize', () => movePill(true));
+movePill();

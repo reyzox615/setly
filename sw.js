@@ -1,4 +1,4 @@
-const CACHE = 'setly-13';
+const CACHE = 'setly-14';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'body.js', 'sync.js', 'ui.js', 'extra.js', 'live.js', 'coach.js', 'photos.js', 'body3d.js', 'muscles.bin', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne

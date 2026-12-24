@@ -120,7 +120,7 @@ function render() {
   app.innerHTML = page === 'home' ? home() : page === 'edit' ? edit() : page === 'stats' ? stats() : page === 'body' ? corps() : page === 'pick' ? pick() : page === 'view' ? view() : page === 'live' ? live() :
     page === 'list' ? `<h1>Historique</h1>${planButtons()}<button class="primary" data-act="new">Séance libre</button>${cleaner()}<h2>Séances</h2>${all().map(card).join('') || '<small>Aucune séance</small>'}` :
     `<h1>Profil</h1>${profile()}<div class="card"><button class="primary" data-act="export">Exporter en JSON</button><h2>Importer</h2><input type="file" id="file" accept=".json,application/json"></div>${syncPanel()}`;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (['edit','view','live'].includes(page) ? 'list' : page)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === (page === 'pick' ? 'home' : ['edit','view','live'].includes(page) ? 'list' : page)));
 }
 document.addEventListener('click', async ev => {
   const zone = ev.target.closest('[data-muscle]');
