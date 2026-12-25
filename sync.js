@@ -25,11 +25,12 @@ function merge(remote) {
     else {
       // une séance terminée ou annulée sur un appareil le reste ; la première clôture compte
       const ends = [mine.endedAt, s.endedAt].filter(Boolean), gone = mine.deletedAt || s.deletedAt, before = JSON.stringify(mine);
+      const first = [mine, s].filter(x => x.endedAt).sort((a,b) => a.endedAt - b.endedAt)[0], start = first?.startedAt;
       if (s.updatedAt > mine.updatedAt) Object.assign(mine, s);
       if (gone) mine.deletedAt = gone;
       if (ends.length) {
         if (!mine.endedAt) mine.finished = true;
-        mine.endedAt = Math.min(...ends); mine.durationSec = Math.floor((mine.endedAt - mine.startedAt)/1000);
+        mine.startedAt = start; mine.endedAt = Math.min(...ends); mine.durationSec = Math.floor((mine.endedAt - mine.startedAt)/1000);
       }
       if (JSON.stringify(mine) !== before) changed = true;
     }

@@ -21,3 +21,7 @@ lib.js (généré : 93 exercices, photos free-exercise-db, NOPHOTO) et libui.js 
 
 ## Chrono et images
 chrono.js (startedAt/endedAt/durationSec), pics.bin (107 photos vérifiées à l'œil), 11 exercices sans illustration. Salles : marquage manuel (data.gym), aucun inventaire officiel trouvé.
+
+## Corrections du 25/12/2026 (setly-17)
+sw.js supprime les anciens caches ; sync.js garde le début qui correspond à la première clôture (plus de durée négative) ; l'import restaure aussi profil et salles.
+Limite connue : si la même séance est modifiée sur deux appareils avant une synchronisation, seule la version la plus récente garde ses séries.

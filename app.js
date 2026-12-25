@@ -182,6 +182,8 @@ document.addEventListener('change', async ev => {
       data.custom = {...data.custom, ...json.custom}; Object.assign(EXOS, data.custom);
       if (!list.every(s => s.id && typeof s.date === 'string' && s.exercises.every(e => Array.isArray(e.sets)))) throw 0;
       list.forEach(s => { const k = data.sessions.findIndex(x => x.id === s.id); if (k < 0) data.sessions.push(s); else data.sessions[k] = s; });
+      if ((json.profile?.updatedAt || 0) > (data.profile?.updatedAt || 0)) data.profile = json.profile;
+      if ((json.gymAt || 0) > (data.gymAt || 0)) { data.gym = json.gym; data.gymAt = json.gymAt; }
       save(); go('home');
     } catch (e) { alert('Fichier non reconnu.'); }
   }
