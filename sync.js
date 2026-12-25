@@ -22,11 +22,22 @@ function merge(remote) {
   for (const s of remote.sessions || []) {
     const mine = data.sessions.find(x => x.id === s.id);
     if (!mine) { data.sessions.push(s); changed = true; }
-    else if (s.updatedAt > mine.updatedAt) { Object.assign(mine, s); changed = true; }
+    else {
+      // une séance terminée ou annulée sur un appareil le reste ; la première clôture compte
+      const ends = [mine.endedAt, s.endedAt].filter(Boolean), gone = mine.deletedAt || s.deletedAt, before = JSON.stringify(mine);
+      if (s.updatedAt > mine.updatedAt) Object.assign(mine, s);
+      if (gone) mine.deletedAt = gone;
+      if (ends.length) {
+        if (!mine.endedAt) mine.finished = true;
+        mine.endedAt = Math.min(...ends); mine.durationSec = Math.floor((mine.endedAt - mine.startedAt)/1000);
+      }
+      if (JSON.stringify(mine) !== before) changed = true;
+    }
   }
   for (const [name, v] of Object.entries(remote.custom || {}))
     if (!data.custom?.[name]) { data.custom = {...data.custom, [name]:v}; EXOS[name] = v; changed = true; }
   if ((remote.profile?.updatedAt || 0) > (data.profile?.updatedAt || 0)) { data.profile = remote.profile; changed = true; }
+  if ((remote.gymAt || 0) > (data.gymAt || 0)) { data.gym = remote.gym; data.gymAt = remote.gymAt; changed = true; }
   return changed;
 }
 async function sync() {

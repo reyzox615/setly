@@ -9,7 +9,7 @@ function live() {
   const e = list[step], i = step;
   if (!e) return '<h1>Séance</h1><button class="primary" data-go="list">Retour</button>';
   const fiche = FICHES[e.name], total = list.reduce((t,x) => t + x.sets.length, 0), ok = list.reduce((t,x) => t + x.sets.filter(s => s.ok).length, 0);
-  return `<small>Exercice ${i+1} sur ${list.length}, ${ok}/${total} séries validées</small><div class="bar"><i style="width:${total ? ok/total*100 : 0}%"></i></div>
+  return `${cur.startedAt ? `<div class="tag">Durée de la séance : <b id="clock">${clockText(elapsed(cur))}</b></div>` : ''}<small>Exercice ${i+1} sur ${list.length}, ${ok}/${total} séries validées</small><div class="bar"><i style="width:${total ? ok/total*100 : 0}%"></i></div>
   <h1>${esc(e.name)}</h1>${photo(e.name)}
   ${fiche ? `<div class="card">${fiche[1]}<br><small>Matériel : ${fiche[0]}. À éviter : ${fiche[2].toLowerCase()}.</small></div>` : ''}
   <div class="tag">${hint(e.name)}</div>
@@ -18,13 +18,13 @@ function live() {
   <details class="card"><summary><b>Fiche complète</b></summary>${details(e.name)}</details>
   ${alternatives(e,i)}
   <div class="row" style="margin-top:14px">${i > 0 ? '<button data-step="-1" style="flex:1">Précédent</button>' : ''}${i < list.length - 1 ? '<button data-step="1" style="flex:1">Suivant</button>' : ''}</div>
-  <button class="primary" data-act="finish">Terminer la séance</button>`;
+  <button class="primary" data-act="finish">Terminer la séance</button><p><button class="danger" data-cancel="1">Annuler la séance</button></p>`;
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-start],[data-ok],[data-step]');
   if (!b || !cur) return;
-  if (b.dataset.start) { cur.startedAt ||= Date.now(); step = 0; save(); return go('live'); }
-  if (b.dataset.step) { step += +b.dataset.step; render(); return scrollTo(0,0); }
+  if (b.dataset.start) { const running = active(); if (running && running !== cur) { alert('Une séance est déjà en cours : la voici.'); cur = running; } cur.startedAt ||= Date.now(); step = cur.step || 0; save(); return go('live'); }
+  if (b.dataset.step) { step += +b.dataset.step; cur.step = step; save(); render(); return scrollTo(0,0); }
   const set = cur.exercises[step].sets[b.dataset.ok];
   if (!set.ok && !num(set.r)) return alert('Remplis la série avant de la valider.');
   set.ok = !set.ok;

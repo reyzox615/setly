@@ -6,8 +6,9 @@ function home() {
   const list = worked(), week = list.filter(s => s.date >= day(monday) && s.date <= day()).length, goal = +data.profile?.days || 3;
   const sets = weekSets(), score = p => PLANS[p].reduce((t,n) => t + (sets[info(n)[0]] || 0), 0) / PLANS[p].length;
   const best = goal <= 2 ? 'Corps entier' : Object.keys(PLANS).filter(p => p !== list[0]?.name && p !== 'Corps entier').sort((a,b) => score(a) - score(b))[0];
+  const run = active();
   return `<h1 id="hello">Bonjour${data.profile?.name ? ' ' + esc(data.profile.name) : ''}</h1>
-  <div class="hero soft"><small>Cette semaine</small><b>${week} sur ${goal} séances</b><div class="bar"><i style="width:${Math.min(100, week/goal*100)}%"></i></div></div>
+  ${run ? '<button class="primary" data-resume="1" style="margin:0 0 14px">Reprendre la séance en cours</button>' : ''}<div class="hero soft"><small>Cette semaine</small><b>${week} sur ${goal} séances</b><div class="bar"><i style="width:${Math.min(100, week/goal*100)}%"></i></div></div>
   <button class="item" data-plan="${best}"><small>Proposée pour toi</small>${best}<small>${goal <= 2 ? 'Avec 2 séances, chacune couvre tout le corps' : 'Muscles les moins travaillés récemment'}</small></button>
   <button class="primary" data-go="pick">Choisir mes muscles</button>
   ${list[0] ? `<h2>Dernière séance</h2>${card(list[0])}` : ''}`;

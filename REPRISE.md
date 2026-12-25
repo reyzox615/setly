@@ -18,3 +18,6 @@ Accueil épuré (ui.js : accueil, choix des muscles, profil utile, transitions),
 
 ## Bibliothèque
 lib.js (généré : 93 exercices, photos free-exercise-db, NOPHOTO) et libui.js (recherche, filtres, fiches). Textes partagés par type de mouvement. Inventaire Basic-Fit non vérifié club par club.
+
+## Chrono et images
+chrono.js (startedAt/endedAt/durationSec), pics.bin (107 photos vérifiées à l'œil), 11 exercices sans illustration. Salles : marquage manuel (data.gym), aucun inventaire officiel trouvé.

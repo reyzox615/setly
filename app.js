@@ -69,13 +69,13 @@ function create(plan) {
   cur = {id:uid(), name:plan || '', date:day(), duration:'', warm:'', cardio:'', speed:'', incline:'', exercises:(PLANS[plan] || []).map(exercise), updatedAt:0, deletedAt:null};
   data.sessions.push(cur); save(); go('edit');
 }
-const card = s => `<button class="item" data-open="${esc(s.id)}">${esc(s.name || 'Séance')}<small>${ended(s) ? '' : 'En cours, '}${fr(s.date)}, ${s.exercises.length} exercices, ${s.exercises.reduce((t,e) => t + done(e).length, 0)} séries</small></button>`;
+const card = s => `<button class="item" data-open="${esc(s.id)}">${esc(s.name || 'Séance')}<small>${ended(s) ? '' : 'En cours, '}${fr(s.date)}${s.durationSec !== undefined ? ', ' + durText(s) : ''}, ${s.exercises.length} exercices, ${s.exercises.reduce((t,e) => t + done(e).length, 0)} séries</small></button>`;
 const planButtons = () => `<div class="chips">${Object.keys(PLANS).map(p => `<button data-plan="${p}">${p}</button>`).join('')}</div>`;
 const field = (f, label) => `<label>${label}<input data-f="${f}" inputmode="decimal" value="${esc(cur[f])}"></label>`;
 
 function edit() {
   return `<h1>Séance</h1>${cur.exercises.length ? '<button class="primary" data-start="1" style="margin:0 0 12px">Démarrer la séance</button>' : ''}<div class="card"><div class="row"><input data-f="name" value="${esc(cur.name)}" placeholder="Nom"><input type="date" data-f="date" value="${esc(cur.date)}"></div>
-  <div class="row">${field('duration','Durée totale (min)')}${field('warm','Échauffement (min)')}</div></div>
+  <div class="row">${field('warm','Échauffement (min)')}</div></div>
   ${cur.exercises.map((e,i) => `<div class="card"><div class="row"><b>${esc(e.name)}<br><small>${info(e.name)[0]}</small></b><button class="danger" data-act="delex" data-i="${i}">✕</button></div>
   ${photo(e.name)}<div class="tag">${hint(e.name)}</div>${FICHES[e.name] ? `<p><small>${FICHES[e.name][1]}</small></p>` : ''}${alternatives(e,i)}
   ${e.sets.map((x,j) => `<div class="row"><small>${j+1}</small>${inputs(e,i,j)}<button data-act="delset" data-i="${i}" data-j="${j}">−</button></div>`).join('')}
@@ -102,7 +102,7 @@ function view() {
   const groups = {}; s.exercises.forEach(e => { if (done(e).length) groups[info(e.name)[0]] = (groups[info(e.name)[0]] || 0) + done(e).length; });
   const week = weekSets(), missing = Object.keys(MUSCLES).filter(g => !week[g] && Object.values(EXOS).some(e => e[0] === g));
   const extra = [['warm','Échauffement',' min'],['cardio','Tapis',' min'],['speed','Vitesse',' km/h'],['incline','Pente',' %']].filter(([f]) => s[f]).map(([f,l,u]) => `${l} : ${esc(s[f])}${u}`).join('<br>');
-  return `<h1>${esc(s.name || 'Séance')}</h1><div class="hero"><div><b>${s.exercises.reduce((t,e) => t + done(e).length, 0)}</b><small>séries</small></div><div><b>${num(s.duration) || '?'}</b><small>minutes</small></div><div><b>${Math.round(volume([s]))}</b><small>kg soulevés</small></div></div>
+  return `<h1>${esc(s.name || 'Séance')}</h1><div class="hero"><div><b>${s.exercises.reduce((t,e) => t + done(e).length, 0)}</b><small>séries</small></div><div><b>${durText(s)}</b><small>durée</small></div><div><b>${Math.round(volume([s]))}</b><small>kg soulevés</small></div></div>
   <h2>Bilan</h2><div class="card"><b>Muscles travaillés</b><br>${Object.entries(groups).map(([g,n]) => `${g} : ${n} séries`).join('<br>') || 'Aucune série remplie'}${extra ? '<br><br>' + extra : ''}</div>
   <div class="card"><b>Pas travaillés sur les 7 derniers jours</b><br>${missing.join(', ') || 'Aucun'}</div>${rows}
   <button class="danger" data-act="del">Supprimer</button><button class="primary" data-redo="1">Refaire cette séance</button><button data-act="modify" style="width:100%;margin-top:8px">Modifier</button>`;
@@ -154,7 +154,7 @@ document.addEventListener('click', async ev => {
     return download();
   }
   if (!cur) return;
-  if (act === 'finish') { cur.finished = true; const min = Math.round((Date.now() - cur.startedAt)/60000); if (!cur.duration && min > 0 && min < 300) cur.duration = String(min); save(); return go('view'); }
+  if (act === 'finish') { if (!finishSession()) return; save(); return go('view'); }
   if (act === 'modify') { cur.finished = false; save(); return go('edit'); }
   if (act === 'del') { if (confirm('Supprimer cette séance ?')) { cur.deletedAt = Date.now(); save(); go('list'); } return; }
   if (act === 'delex') { if (!confirm('Supprimer cet exercice ?')) return; cur.exercises.splice(i,1); }

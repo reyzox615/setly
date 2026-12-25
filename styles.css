@@ -40,3 +40,4 @@ main{view-transition-name:page}nav{view-transition-name:menu}
 nav button{position:relative;z-index:1}nav button.on{background:none}
 ::view-transition-old(menu){display:none}::view-transition-new(menu){animation:none}
 html.intro #hello{visibility:hidden}
+.pic{margin:8px 0;min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--bg);border:1px dashed #b9c1d6;border-radius:12px;padding:8px;color:var(--mute);font-size:.9rem}.pic.ok{border:0;padding:0;background:none;min-height:0}.pic img{width:100%;border-radius:12px}
